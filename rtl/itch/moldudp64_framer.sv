@@ -102,7 +102,7 @@ module moldudp64_framer (
     case (curr_state)
       HEADER1: begin
         //throw out the session 8B
-        if (count >= 4'd8) begin
+        if (count >= 5'd8) begin
           next_state = HEADER2;
         end else if (packet_end_seen) begin
           next_state = DROP;
@@ -139,17 +139,17 @@ module moldudp64_framer (
         end
       end
       PAYLOAD: begin
-        if (packet_end_seen && count < send_bytes) begin
+        if (packet_end_seen && count < {1'b0, send_bytes}) begin
           //pkg cut by upstream, incomplete msg
           next_state = DROP;
-        end else if (rem_msgs == 16'd1 && rem_bytes <= 16'd8 && count > send_bytes) begin
+        end else if (rem_msgs == 16'd1 && rem_bytes <= 16'd8 && count > {1'b0, send_bytes}) begin
           //extra bytes
           next_state = DROP;
         end else if (m_fire && rem_bytes <= 16'd8) begin
           if (rem_msgs > 16'd1) begin
             //got more information, start a new length check
             next_state = LENGTH;
-          end else if (packet_end_seen && count == send_bytes) begin
+          end else if (packet_end_seen && count == {1'b0, send_bytes}) begin
             //finished all msgs in this moldudp pkg
             next_state = HEADER1;
           end
@@ -189,10 +189,10 @@ module moldudp64_framer (
       end
       PAYLOAD: begin
         //this is the only state legal to send sth to downstream
-        if (count >= send_bytes && rem_bytes != 16'd0 && rem_msgs != 16'd0) begin
+        if (count >= {1'b0, send_bytes} && rem_bytes != 16'd0 && rem_msgs != 16'd0) begin
           if (rem_msgs > 16'd1 ||
             rem_bytes > 16'd8 ||
-            (packet_end_seen && count == send_bytes)) begin
+            (packet_end_seen && count == {1'b0, send_bytes})) begin
             //fire send
             m_tvalid = 1'b1;
             m_tkeep  = 8'hFF >> (4'd8 - send_bytes);  // {consume{1'b1}, (8-send_bytes){1'b0}}
@@ -252,7 +252,7 @@ module moldudp64_framer (
         end
         PAYLOAD: begin
           if (m_fire) begin
-            rem_bytes <= rem_bytes - send_bytes;
+            rem_bytes <= rem_bytes - 16'(send_bytes);
 
             if (m_tlast) begin
               rem_msgs     <= rem_msgs - 16'd1;
@@ -274,7 +274,7 @@ module moldudp64_framer (
     ////require consume <= count <= 16
     for (int i = 0; i < 16; i++) begin
       if (i < rem_count) begin
-        next_pool[i] = pool[i+consume];
+        next_pool[i] = pool[i+int'(consume)];
       end else begin
         next_pool[i] = '0;
       end
@@ -283,7 +283,7 @@ module moldudp64_framer (
     if (s_fire) begin
       for (int i = 0; i < 8; i++) begin
         if (i < in_bytes) begin  // TKEEP must be contiguous from LSB.
-          next_pool[rem_count+i] = s_tdata[8*i+:8];
+          next_pool[int'(rem_count)+i] = s_tdata[8*i+:8];
         end
       end
     end
