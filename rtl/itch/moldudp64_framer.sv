@@ -19,6 +19,7 @@ module moldudp64_framer (
     output logic [63:0] m_tdata,
     output logic [7:0] m_tkeep,
     output logic m_tlast,
+    output logic m_abort,
 
     //Sideband telemetry
     output logic pkg_lost
@@ -92,8 +93,10 @@ module moldudp64_framer (
   always_ff @(posedge clk or negedge rst_n) begin : state_register
     if (!rst_n) begin
       curr_state <= HEADER1;
+      m_abort <= 1'b0;
     end else begin
       curr_state <= next_state;
+      m_abort <= curr_state == PAYLOAD && next_state == DROP;
     end
   end
 

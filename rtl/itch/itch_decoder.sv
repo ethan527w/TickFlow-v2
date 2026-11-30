@@ -1,3 +1,5 @@
+`timescale 1ns / 1ps
+
 module itch_decoder (
     input logic clk,
     input logic rst_n,
@@ -8,6 +10,7 @@ module itch_decoder (
     input logic s_tlast,
     input logic s_tvalid,
     output logic s_tready,
+    input logic s_abort,
 
     //Downstream
     output logic        m_tvalid,
@@ -57,7 +60,7 @@ module itch_decoder (
   //define signals
   assign s_fire   = s_tready && s_tvalid;
   assign m_fire   = m_tready && m_tvalid;
-  assign s_tready = !m_tvalid;
+  assign s_tready = !m_tvalid && !s_abort;
 
   always_comb begin : msg_validation
     expected_len = 0;
@@ -95,9 +98,11 @@ module itch_decoder (
     end else begin
       if (m_fire) begin
         m_tvalid <= '0;
-        buffer   <= '{default: 0};
       end
-      if (s_fire) begin
+      if (s_abort) begin
+        beat_cnt <= '0;
+        skip_msg <= '0;
+      end else if (s_fire) begin
         if (skip_msg) begin
           if (s_tlast) begin
             skip_msg <= '0;
