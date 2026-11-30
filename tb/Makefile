@@ -3,8 +3,11 @@ VFLAGS     = -Wall --cc --exe --build --trace -j 0
 RTL_COMMON = ../rtl/common
 RTL_PARSER = ../rtl/parser
 RTL_ITCH   = ../rtl/itch
+ITCH_RTL := ../rtl/itch/itch_decoder.sv
+ITCH_TB  := tb_itch_decoder.cpp
 
-.PHONY: all skid gearbox parser framer lint_framer clean
+
+.PHONY: all skid gearbox parser framer lint_framer clean lint_itch itch
 
 all: skid gearbox parser framer
 
@@ -26,6 +29,20 @@ framer: $(RTL_ITCH)/moldudp64_framer.sv tb_moldudp64_framer.cpp
 
 lint_framer:
 	$(VERILATOR) --lint-only -Wall --assert --Mdir obj_framer --top-module moldudp64_framer $(RTL_ITCH)/moldudp64_framer.sv
+
+lint_itch:
+	verilator --lint-only -Wall \
+		--top-module itch_decoder \
+		$(ITCH_RTL)
+
+itch:
+	verilator -Wall --cc --exe --build --trace -j 0 \
+		--top-module itch_decoder \
+		--Mdir obj_itch \
+		-CFLAGS "-std=c++17" \
+		-o sim_itch \
+		$(ITCH_RTL) $(ITCH_TB)
+	./obj_itch/sim_itch
 
 clean:
 	rm -rf obj_* *.vcd
