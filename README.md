@@ -4,105 +4,69 @@
 ![Simulator](https://img.shields.io/badge/Simulator-Verilator-green)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-An FPGA-based market data processing pipeline for Nasdaq TotalView-ITCH 5.0, written in SystemVerilog.
-
-The project explores low-latency network processing, hardware order book reconstruction, and the trade-offs between different digital microarchitectures.
+TickFlow is an FPGA market data pipeline for Nasdaq TotalView-ITCH 5.0, written in SystemVerilog. It explores low-latency packet processing, hardware order book reconstruction, and digital microarchitecture trade-offs.
 
 ## Architecture
 
-```text
-Ethernet frame
-    |
-8-to-64-bit Gearbox
-    |
-Skid Buffer
-    |
-Ethernet / IPv4 / UDP Parser
-    |
-MoldUDP64 Framer
-    |
-ITCH Decoder
-    |
-Hardware Order Book (planned)
-    |
-Strategy / Risk / Order Entry (planned)
-```
+![TickFlow datapath from the AXI4-Stream gearbox through the ITCH decoder](docs/images/tickflow-datapath.png)
 
-## Modules
+The gearbox, skid buffer, and Ethernet/IPv4/UDP parser are verified individually. The MoldUDP64 framer and ITCH decoder are also tested together in `itch_pipeline`. Full MAC-to-decoder integration and the hardware order book are planned.
 
-| Module | Description |
-|---|---|
-| `axis_gearbox_8_to_64` | Converts an 8-bit stream to a 64-bit stream. |
-| `axis_skid_buffer` | AXI-Stream buffering and backpressure handling. |
-| `eth_ipv4_udp_parser` | Ethernet, IPv4, and UDP header parsing. |
-| `moldudp64_framer` | Message framing, sequence checking, and byte alignment using a 16-byte buffer.* |
-| `itch_decoder` | Decodes ITCH order messages (Add, Executed, Cancel, Delete, Replace). |
-| `itch_pipeline` | Integrates the MoldUDP64 framer and ITCH decoder, with an abort signal for truncated message recovery. |
-*To unaligned message alignment
+| Module | Function |
+| --- | --- |
+| `axis_gearbox_8_to_64` | Packs an 8-bit input stream into 64-bit AXI4-Stream beats. |
+| `axis_skid_buffer` | Buffers AXI4-Stream traffic under downstream backpressure. |
+| `eth_ipv4_udp_parser` | Parses Ethernet, IPv4, and UDP headers and extracts the selected UDP payload. |
+| `moldudp64_framer` | Checks sequence numbers and aligns messages using a 16-byte buffer. |
+| `itch_decoder` | Decodes seven order lifecycle message types (A, F, E, C, X, D, U). |
+| `itch_pipeline` | Connects the framer and decoder and propagates aborts for truncated messages. |
 
-## Repo Structure
-```text
-TickFlow-v2/
-├── README.md
-├── .gitignore
-├── rtl/
-│   ├── common/
-│   │   ├── axis_gearbox_8_to_64.sv
-│   │   └── axis_skid_buffer.sv
-│   ├── parser/
-│   │   └── eth_ipv4_udp_parser.sv
-│   └── itch/
-│       ├── moldudp64_framer.sv
-│       ├── itch_decoder.sv
-│       └── itch_pipeline.sv
-└── tb/
-    ├── Makefile
-    ├── tb_gearbox_8_to_64.cpp
-    ├── tb_skid_buffer.cpp
-    ├── tb_eth_ipv4_udp_parser.cpp
-    ├── tb_moldudp64_framer.cpp
-    ├── tb_itch_decoder.cpp
-    └── tb_itch_pipeline.cpp
-```
+## Repository layout
 
+- `rtl/common/` contains the gearbox and skid buffer.
+- `rtl/parser/` contains the Ethernet/IPv4/UDP parser.
+- `rtl/itch/` contains the MoldUDP64 framer, ITCH decoder, and integrated pipeline.
+- `tb/` contains the six C++ testbenches and their Makefile.
+- `docs/images/` contains the architecture diagram and simulation waveform.
 
-## Simulation
+## Verification
 
-Testbenches are written in C++ and run with Verilator.
+**All six Verilator targets passed.** The full regression covers **63 scenarios** when each named case, explicit packet or frame vector, and the skid-buffer randomized run are counted once.
 
-Requirements: Verilator, a C++17 compiler, and GNU Make.
+| Make target | Verified scenarios | Count |
+| --- | --- | ---: |
+| `skid` | One 200-cycle run with randomized valid/ready handshakes and backpressure | 1 |
+| `gearbox` | Eight input packet lengths with beat-by-beat data, TKEEP, and TLAST checks | 8 |
+| `parser` | Eight input frame vectors covering four nonempty UDP payloads, one empty UDP payload, and three filtered frames | 8 |
+| `framer` | Named MoldUDP64 cases including alignment, sequence gaps, and malformed packets | 10 |
+| `itch` | Named decoder cases including all seven message types, backpressure, and reset | 19 |
+| `pipeline` | Named integration cases including randomized traffic, stalls, and abort recovery | 17 |
+| **Total** | **46 named cases, 16 explicit packet/frame vectors, and one randomized run** | **63** |
 
-Run all testbenches:
+The gearbox and parser each exercise their vectors in a single testbench run. Randomized inputs inside named cases count toward their parent case. For example, one decoder case processes 200 randomized ITCH messages and one integration case sends 100 randomized MoldUDP64 packets.
+
+### Run the regression
+
+Requires Verilator, GNU Make, and a C++17 compiler. The full regression was verified with Verilator 5.032 on Ubuntu against the RTL and testbench sources at [`cdc9808`](https://github.com/ethan527w/TickFlow-v2/commit/cdc980831a738c66937c1ce4abaa4b88129b7520).
 
 ```bash
-make -C tb all
+make -C tb skid gearbox parser framer itch pipeline
 ```
 
-Run the market data pipeline tests:
+### Integration waveform
 
-```bash
-make -C tb pipeline
-```
+![ITCH pipeline simulation with downstream AXI4-Stream stalls highlighted](docs/images/itch-pipeline-backpressure.png)
 
-| Testbench | Result |
-|---|---:|
-| MoldUDP64 framer | 10/10 |
-| ITCH decoder | 19/19 |
-| Integrated ITCH pipeline | 17/17 |
+The trace shows back-to-back ITCH messages. The highlighted intervals show downstream stalls where `m_tvalid` is asserted and `m_tready` is deasserted.
 
-Tests cover message boundaries, byte ordering, sequence checking, malformed messages, randomized traffic, backpressure, and abort recovery.
+## Roadmap
 
-## Status
-
-The project is under active development. The MoldUDP64 and ITCH decoding stages have passed functional simulation.
-
-I will try to implement the following ideas in few weeks:
-- Hardware order book and best bid/offer calculation.
-- A/B Arbitration for multiple src
-- CAM-based vs. BRAM hash-table order lookup table. 
-- Full pipeline integration, timing analysis, and FPGA latency measurements in Synthesis using Vivado
+- Integrate the full receive datapath and measure timing and latency in Vivado.
+- Implement a hardware order book and compute the best bid and offer.
+- Add A/B feed arbitration and compare CAM-based and BRAM hash-table order lookup.
+- Explore strategy, risk, and order entry stages.
 
 ## References
 
-- [Nasdaq TotalView-ITCH 5.0 Specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification_5.0.pdf)
-- [Nasdaq MoldUDP64 Specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/moldudp64.pdf)
+- [Nasdaq TotalView-ITCH 5.0 specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification_5.0.pdf)
+- [Nasdaq MoldUDP64 specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/moldudp64.pdf)
