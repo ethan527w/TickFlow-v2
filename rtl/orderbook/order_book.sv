@@ -209,11 +209,43 @@ module order_book (
 
   always_ff @(posedge clk or negedge rst_n) begin : hash_probing
     //curr_probe_idx, probe_count, free_found, free_idx, match_found, match_idx
-    if (next_state == LOOKUP) begin
-      //start writing the logic
-      //this is not the complete logic
-      curr_probe_idx <= curr_probe_idx + 1'd1;
-      probe_count    <= probe_count + 1'd1;
+    if (!rst_n) begin
+      curr_probe_idx <= '0;
+      probe_count <= '0;
+      free_found <= '0;
+      free_idx <= '0;
+      match_found <= '0;
+      match_idx <= '0;
+    end else if (s_fire) begin
+      //initiate a new loop
+      curr_probe_idx <= s_order_ref[6:0];  //start from hash index
+      //so far my hash function is just taking the first 7 width
+      probe_count <= '0;
+      free_found <= '0;
+      free_idx <= '0;
+      match_found <= '0;
+      match_idx <= '0;
+    end else if (curr_state == LOOKUP) begin
+      case (slot_states[curr_probe_idx])
+        EMPTY, DELETED: begin
+          if (!free_found) begin
+            free_found <= 1'b1;
+            free_idx   <= curr_probe_idx;
+          end
+        end
+        OCCUPIED: begin
+          if (order_table[curr_probe_idx].order_ref == curr_msg.order_ref) begin
+            //cant be s_order_ref because it's not the processING msg
+            match_found <= 1'b1;
+            match_idx   <= curr_probe_idx;
+          end
+        end
+        default: ;
+      endcase
+      if (next_state == LOOKUP) begin
+        curr_probe_idx <= curr_probe_idx + 7'd1;
+        probe_count    <= probe_count + 8'd1;
+      end
     end
   end
 
@@ -223,18 +255,71 @@ module order_book (
         slot_states[i] <= EMPTY;
       end
     end else if (curr_state == UPDATE && next_state == BBO_SCAN) begin
+      //legitimacy confirme, no need to carry another check
       case (curr_msg.msg_type)
         MSG_ADD, MSG_ADD_MPID: begin
           // Insert
+          slot_states[free_idx] <= OCCUPIED;
+          order_table[free_idx] <= order_entry_t'{
+              order_ref: curr_msg.order_ref,
+              side: curr_msg.side,
+              shares: curr_msg.shares,
+              price: curr_msg.price
+          };
         end
         MSG_EXEC, MSG_EXEC_P, MSG_CANCEL: begin
           // Reduce
+          if (order_table[match_idx].shares == curr_msg.shares) begin
+            slot_states[match_idx] <= DELETED;
+          end else begin
+            order_table[match_idx].shares <= order_table[match_idx].shares - curr_msg.shares;
+          end
         end
         MSG_DELETE: begin
           // Delete
+          slot_states[match_idx] <= DELETED;
         end
         default: ;
       endcase
+    end
+  end
+
+  always_ff @(posedge clk or negedge rst_n) begin : bbo_scan
+    //best_bid, best_ask, bbo_scan_idx
+    if (!rst_n) begin
+      best_bid <= '0;
+      best_ask <= '0;
+      bbo_scan_idx <= '0;
+    end else if (curr_state == UPDATE && next_state == BBO_SCAN) begin
+      //initiate a new BBO scan
+      bbo_scan_idx <= '0;
+      best_bid     <= '0;
+      best_ask     <= '0;
+    end else if (curr_state == BBO_SCAN) begin
+      if (slot_states[bbo_scan_idx] == OCCUPIED) begin
+        if (order_table[bbo_scan_idx].side == 1'b1) begin
+          //BUY - best BID
+          if (best_bid.valid == 0 || order_table[bbo_scan_idx].price > best_bid.price) begin
+            best_bid.valid  <= 1'b1;
+            best_bid.price  <= order_table[bbo_scan_idx].price;
+            best_bid.shares <= {7'd0, order_table[bbo_scan_idx].shares};
+          end else if (order_table[bbo_scan_idx].price == best_bid.price) begin
+            best_bid.shares <= best_bid.shares + {7'd0, order_table[bbo_scan_idx].shares};
+          end
+        end else begin
+          //SELL - best ASK
+          if (best_ask.valid == 0 || order_table[bbo_scan_idx].price < best_ask.price) begin
+            best_ask.valid  <= 1'b1;
+            best_ask.price  <= order_table[bbo_scan_idx].price;
+            best_ask.shares <= {7'd0, order_table[bbo_scan_idx].shares};
+          end else if (order_table[bbo_scan_idx].price == best_ask.price) begin
+            best_ask.shares <= best_ask.shares + {7'd0, order_table[bbo_scan_idx].shares};
+          end
+        end
+      end
+      if (next_state == BBO_SCAN) begin
+        bbo_scan_idx <= bbo_scan_idx + 1'b1;
+      end
     end
   end
 
