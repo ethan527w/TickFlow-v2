@@ -9,6 +9,25 @@
 #include <unordered_map>
 
 /*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.039 MB sources in 2 modules, into 0.108 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 3.037 s (elab=0.001, cvt=0.009, bld=3.021); cpu 0.018 s on 24 threads; allocated 391.910 MB
+./obj_orderbook/sim_orderbook
+[PASS] ADD / MPID / price selection / aggregation
+[PASS] Partial / full execution and cancellation
+[PASS] Delete best order / empty book
+[PASS] Collision / wrap-around / tombstone reuse
+[PASS] Input isolation / output backpressure
+[PASS] Unknown order / sticky status
+[PASS] Quantity underflow / no invalid mutation
+[PASS] Duplicate order at occupied slot
+[PASS] Zero-share ADD rejection
+[PASS] Deferred Replace / sticky error
+[PASS] Full table / 128-probe limit / 39-bit quantity
+[PASS] Final-slot match and final-slot insertion
+[PASS] All-tombstone lookup / fast insertion
+[PASS] Reset / stale state removal
+
 ========================================
 ALL ORDER BOOK TESTS PASSED
 Events tested: 301
