@@ -1,0 +1,252 @@
+`timescale 1ns / 1ps
+
+module order_book (
+    //this orderbook is event driven
+    //this orderbook use Full Recalculation due to the existance of type U
+    //that is, can't do it in flow because order can be cancelled
+    //for hash table, I used fast insert (insert at empty AND TOMBSTONE)
+
+    /*
+    INSERT: A,F
+    REDUCE: E,C,X
+    DELETE: D
+    REPLACE: U (Deferred development)
+    */
+    input logic clk,
+    input logic rst_n,
+
+    //upstresam - decoder
+    //maybe FIFO in the future
+    input  logic        s_tvalid,
+    output logic        s_tready,
+    input  logic [ 7:0] s_msg_type,
+    input  logic [15:0] s_stock_locate,
+    input  logic [63:0] s_order_ref,
+    input  logic [63:0] s_new_order_ref,  // type U only
+    input  logic        s_side,
+    input  logic [31:0] s_shares,
+    input  logic [31:0] s_price,
+
+    //Downstream - output BBO to trading strategy
+    //so it depends on the trading strategy
+    output logic        m_tvalid,
+    input  logic        m_tready,
+    output logic        m_bid_valid,
+    output logic [31:0] m_bid_price,
+    output logic [38:0] m_bid_share,     //sum of all best bid so 128x(2^32-1), 128 is #of slot
+    output logic        m_ask_valid,
+    output logic [31:0] m_ask_price,
+    output logic [38:0] m_ask_share,
+    output logic        m_status_stable  // 0 if order book is untrustable
+);
+
+  typedef enum logic [2:0] {
+    IDLE = 3'b000,
+    LOOKUP = 3'b001,
+    UPDATE = 3'b010,
+    BBO_SCAN = 3'b011,
+    OUTPUT = 3'b100
+  } order_book_t;
+
+  order_book_t curr_state, next_state;
+
+  typedef struct packed {
+    logic [7:0]  msg_type;
+    logic [15:0] stock_locate;
+    logic [63:0] order_ref;
+    logic [63:0] new_order_ref;  // for REPLACE only, other == 0
+    logic        side;
+    logic [31:0] shares;
+    logic [31:0] price;
+  } itch_msg_t;
+
+  itch_msg_t curr_msg;
+
+  typedef enum logic [1:0] {
+    EMPTY,
+    OCCUPIED,
+    DELETED
+  } slot_state_t;
+
+  typedef struct packed {
+    logic [63:0] order_ref;
+    logic        side;
+    logic [31:0] shares;
+    logic [31:0] price;
+  } order_entry_t;
+  //Separate State Architecture
+  order_entry_t order_table[0:127];  //hash table itself
+  slot_state_t  slot_states[0:127];  //state of the entries
+
+  typedef struct packed {
+    logic        valid;
+    logic [31:0] price;
+    logic [38:0] shares;
+  } best_quote_t;
+
+  best_quote_t best_bid;
+  best_quote_t best_ask;
+  //localparam - for easier coding
+  localparam logic [7:0] MSG_ADD      = 8'h41;
+  localparam logic [7:0] MSG_ADD_MPID = 8'h46;
+  localparam logic [7:0] MSG_EXEC     = 8'h45;
+  localparam logic [7:0] MSG_EXEC_P   = 8'h43;
+  localparam logic [7:0] MSG_CANCEL   = 8'h58;
+  localparam logic [7:0] MSG_DELETE   = 8'h44;
+  localparam logic [7:0] MSG_REPLACE  = 8'h55;
+
+  //internal signal declaration
+  logic [6:0] curr_probe_idx;  // 0-127
+  logic [7:0] probe_count;  // 0-128
+  logic       free_found;
+  logic [6:0] free_idx;  // 0-127
+  logic       match_found;
+  logic [6:0] match_idx;  // 0-127
+  logic [6:0] bbo_scan_idx;  // 0-127
+  logic       s_fire;
+  logic       m_fire;
+  //wiring output
+  assign s_fire = s_tvalid && s_tready;
+  assign m_fire = m_tvalid && m_tready;
+
+  assign m_bid_valid = best_bid.valid;
+  assign m_bid_price = best_bid.price;
+  assign m_bid_share = best_bid.shares;
+  assign m_ask_valid = best_ask.valid;
+  assign m_ask_price = best_ask.price;
+  assign m_ask_share = best_ask.shares;
+
+  assign m_tvalid = (curr_state == OUTPUT);
+  assign s_tready = (curr_state == IDLE);
+
+
+  always_ff @(posedge clk or negedge rst_n) begin : state_register
+    if (!rst_n) begin
+      curr_state <= IDLE;
+    end else begin
+      curr_state <= next_state;
+    end
+  end
+
+  always_comb begin : next_state_register
+    next_state = curr_state;
+    case (curr_state)
+      IDLE: begin
+        if (s_fire) begin
+          next_state = LOOKUP;
+        end
+      end
+      LOOKUP: begin
+        if (slot_states[curr_probe_idx] == EMPTY) begin
+          //Best senario: An EMPTY slot terminates all lookup operations.
+          next_state = UPDATE;
+        end else if (
+        (curr_msg.msg_type == MSG_ADD ||
+         curr_msg.msg_type == MSG_ADD_MPID) &&
+        slot_states[curr_probe_idx] == DELETED
+        ) begin
+          //first tombstone
+          next_state = UPDATE;
+        end else if (
+        slot_states[curr_probe_idx] == OCCUPIED &&
+        order_table[curr_probe_idx].order_ref == curr_msg.order_ref
+        ) begin
+          // A valid order reference matches. msg already existed
+          next_state = UPDATE;
+        end else if (probe_count == 8'd127) begin
+          //all scanned
+          next_state = UPDATE;
+        end
+      end
+      UPDATE: begin
+        case (curr_msg.msg_type)
+          MSG_ADD, MSG_ADD_MPID: begin  //add
+            if (free_found && !match_found && curr_msg.shares != 0) next_state = BBO_SCAN;
+            else next_state = IDLE;
+          end
+          MSG_EXEC, MSG_EXEC_P, MSG_CANCEL: begin  //change share
+            if (match_found && curr_msg.shares <= order_table[match_idx].shares)
+              next_state = BBO_SCAN;
+            else next_state = IDLE;
+          end
+          MSG_DELETE: begin  //delete
+            if (match_found) next_state = BBO_SCAN;
+            else next_state = IDLE;
+          end  //actually should have a replace, but I'll do it in future
+          default: next_state = IDLE;
+
+        endcase
+      end
+      BBO_SCAN: begin
+        if (bbo_scan_idx == 7'd127) begin
+          next_state = OUTPUT;
+        end
+      end
+      OUTPUT: begin
+        if (m_fire) begin
+          next_state = IDLE;
+        end
+      end
+      default: next_state = IDLE;
+    endcase
+  end
+
+  always_ff @(posedge clk or negedge rst_n) begin : msg_capture
+    if (!rst_n) begin
+      curr_msg <= '0;
+    end else if (s_fire) begin
+      curr_msg <= '{
+          msg_type: s_msg_type,
+          stock_locate: s_stock_locate,
+          order_ref: s_order_ref,
+          new_order_ref: s_new_order_ref,
+          side: s_side,
+          shares: s_shares,
+          price: s_price
+      };
+    end
+  end
+
+  always_ff @(posedge clk or negedge rst_n) begin : hash_probing
+    //curr_probe_idx, probe_count, free_found, free_idx, match_found, match_idx
+    if (next_state == LOOKUP) begin
+      //start writing the logic
+      //this is not the complete logic
+      curr_probe_idx <= curr_probe_idx + 1'd1;
+      probe_count    <= probe_count + 1'd1;
+    end
+  end
+
+  always_ff @(posedge clk or negedge rst_n) begin : table_manipulation
+    if (!rst_n) begin
+      for (int i = 0; i < 128; i++) begin
+        slot_states[i] <= EMPTY;
+      end
+    end else if (curr_state == UPDATE && next_state == BBO_SCAN) begin
+      case (curr_msg.msg_type)
+        MSG_ADD, MSG_ADD_MPID: begin
+          // Insert
+        end
+        MSG_EXEC, MSG_EXEC_P, MSG_CANCEL: begin
+          // Reduce
+        end
+        MSG_DELETE: begin
+          // Delete
+        end
+        default: ;
+      endcase
+    end
+  end
+
+  always_ff @(posedge clk or negedge rst_n) begin : status_register
+    if (!rst_n) begin
+      m_status_stable <= 1'b1;
+    end else if (curr_state == UPDATE && next_state == IDLE) begin
+      m_status_stable <= 1'b0;
+    end
+  end
+
+
+
+
+endmodule
