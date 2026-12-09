@@ -6,6 +6,11 @@ RTL_COMMON = ../rtl/common
 RTL_PARSER = ../rtl/parser
 RTL_ITCH   = ../rtl/itch
 
+RTL_ORDERBOOK = ../rtl/orderbook
+
+ORDERBOOK_RTL := $(RTL_ORDERBOOK)/order_book.sv
+ORDERBOOK_TB  := tb_order_book.cpp
+
 FRAMER_RTL := $(RTL_ITCH)/moldudp64_framer.sv
 ITCH_RTL   := $(RTL_ITCH)/itch_decoder.sv
 
@@ -16,10 +21,10 @@ PIPELINE_RTL := $(FRAMER_RTL) \
 ITCH_TB     := tb_itch_decoder.cpp
 PIPELINE_TB := tb_itch_pipeline.cpp
 
-.PHONY: all skid gearbox parser framer itch pipeline \
-        lint_framer lint_itch lint_pipeline clean
+.PHONY: all skid gearbox parser framer itch pipeline orderbook \
+        lint_framer lint_itch lint_pipeline lint_orderbook clean
 
-all: skid gearbox parser framer itch pipeline
+all: skid gearbox parser framer itch pipeline orderbook
 
 # ============================================================
 # M1 / M2 - Common Modules
@@ -91,6 +96,23 @@ lint_pipeline:
 	$(VERILATOR) --lint-only -Wall \
 		--top-module itch_pipeline \
 		$(PIPELINE_RTL)
+
+# ============================================================
+# M5 - Order Book
+# ============================================================
+
+orderbook: $(ORDERBOOK_RTL) $(ORDERBOOK_TB)
+	$(VERILATOR) $(VFLAGS) --assert -Wno-fatal \
+		--top-module order_book \
+		--Mdir obj_orderbook \
+		-CFLAGS "-std=c++17" \
+		-o sim_orderbook $^
+	./obj_orderbook/sim_orderbook
+
+lint_orderbook:
+	$(VERILATOR) --lint-only -Wall --assert \
+		--top-module order_book \
+		$(ORDERBOOK_RTL)
 
 # ============================================================
 # Cleanup
