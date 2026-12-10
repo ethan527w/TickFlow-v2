@@ -93,7 +93,7 @@ module order_book (
   localparam logic [7:0] MSG_EXEC_P   = 8'h43;
   localparam logic [7:0] MSG_CANCEL   = 8'h58;
   localparam logic [7:0] MSG_DELETE   = 8'h44;
-  localparam logic [7:0] MSG_REPLACE  = 8'h55;
+  localparam logic [7:0] MSG_REPLACE  = 8'h55;  // will implement this function in the future
 
   //internal signal declaration
   logic [6:0] curr_probe_idx;  // 0-127
