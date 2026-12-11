@@ -180,6 +180,8 @@ module order_book (
                 curr_msg.new_order_ref != curr_msg.order_ref &&
                 curr_msg.shares != 0) begin
               next_state = REPLACE_LOOKUP;
+            end else begin
+              next_state = IDLE;
             end
           end
           default: next_state = IDLE;
@@ -273,7 +275,7 @@ module order_book (
         end
         OCCUPIED: begin
           if (order_table[curr_probe_idx].order_ref == curr_msg.order_ref) begin
-            //cant be s_order_ref because it's not the processING msg
+            //can't be s_order_ref or curr_msg.ref because it's not the processING msg
             match_found <= 1'b1;
             match_idx   <= curr_probe_idx;
           end
@@ -283,6 +285,22 @@ module order_book (
       if (next_state == LOOKUP) begin
         curr_probe_idx <= curr_probe_idx + 7'd1;
         probe_count    <= probe_count + 8'd1;
+      end
+    end else if (curr_state == UPDATE && next_state == REPLACE_LOOKUP) begin
+      curr_probe_idx <= curr_msg.new_order_ref[6:0];
+      probe_count    <= '0;
+      free_found     <= '0;
+      free_idx       <= '0;
+    end else if (curr_state == REPLACE_LOOKUP) begin
+      if (slot_states[curr_probe_idx] == EMPTY ||
+      slot_states[curr_probe_idx] == DELETED ||
+      curr_probe_idx == match_idx) begin
+        free_found <= 1'b1;
+        free_idx   <= curr_probe_idx;
+      end
+      if (next_state == REPLACE_LOOKUP) begin
+        curr_probe_idx <= curr_probe_idx + 1'b1;
+        probe_count <= probe_count + 1'b1;
       end
     end
   end
@@ -319,6 +337,23 @@ module order_book (
         end
         default: ;
       endcase
+    end else if (curr_state == REPLACE_COMMIT && next_state == BBO_SCAN) begin
+      //replacement msg
+      if (match_idx == free_idx) begin
+        //replace in the same spot
+        order_table[match_idx].order_ref <= curr_msg.new_order_ref;
+        order_table[match_idx].price <= curr_msg.price;
+        order_table[match_idx].shares <= curr_msg.shares;
+      end else begin
+        slot_states[match_idx] <= DELETED;
+        slot_states[free_idx] <= OCCUPIED;
+        order_table[free_idx] <= order_entry_t'{
+            order_ref: curr_msg.new_order_ref,
+            side: order_table[match_idx].side,
+            shares: curr_msg.shares,
+            price: curr_msg.price
+        };
+      end
     end
   end
 
@@ -328,7 +363,7 @@ module order_book (
       best_bid <= '0;
       best_ask <= '0;
       bbo_scan_idx <= '0;
-    end else if (curr_state == UPDATE && next_state == BBO_SCAN) begin
+    end else if ((curr_state == UPDATE || curr_state == REPLACE_COMMIT) && next_state == BBO_SCAN) begin
       //initiate a new BBO scan
       bbo_scan_idx <= '0;
       best_bid     <= '0;
@@ -364,7 +399,7 @@ module order_book (
   always_ff @(posedge clk or negedge rst_n) begin : status_register
     if (!rst_n) begin
       m_status_stable <= 1'b1;
-    end else if (curr_state == UPDATE && next_state == IDLE) begin
+    end else if ((curr_state == UPDATE || curr_state == REPLACE_COMMIT) && next_state == IDLE) begin
       m_status_stable <= 1'b0;
     end
   end
