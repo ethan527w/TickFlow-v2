@@ -45,7 +45,9 @@ module order_book (
     LOOKUP = 3'b001,
     UPDATE = 3'b010,
     BBO_SCAN = 3'b011,
-    OUTPUT = 3'b100
+    OUTPUT = 3'b100,
+    REPLACE_LOOKUP = 3'b101,
+    REPLACE_COMMIT = 3'b110
   } order_book_t;
 
   order_book_t curr_state, next_state;
@@ -93,7 +95,7 @@ module order_book (
   localparam logic [7:0] MSG_EXEC_P   = 8'h43;
   localparam logic [7:0] MSG_CANCEL   = 8'h58;
   localparam logic [7:0] MSG_DELETE   = 8'h44;
-  localparam logic [7:0] MSG_REPLACE  = 8'h55;  // will implement this function in the future
+  localparam logic [7:0] MSG_REPLACE  = 8'h55;
 
   //internal signal declaration
   logic [6:0] curr_probe_idx;  // 0-127
@@ -172,10 +174,46 @@ module order_book (
           MSG_DELETE: begin  //delete
             if (match_found) next_state = BBO_SCAN;
             else next_state = IDLE;
-          end  //actually should have a replace, but I'll do it in future
+          end
+          MSG_REPLACE: begin
+            if (match_found &&
+                curr_msg.new_order_ref != curr_msg.order_ref &&
+                curr_msg.shares != 0) begin
+              next_state = REPLACE_LOOKUP;
+            end
+          end
           default: next_state = IDLE;
 
         endcase
+      end
+      REPLACE_LOOKUP: begin
+        if (
+        slot_states[curr_probe_idx] == EMPTY ||
+        slot_states[curr_probe_idx] == DELETED ||
+        curr_probe_idx == match_idx
+        ) begin
+          // Found a reusable slot
+          next_state = REPLACE_COMMIT;
+
+        end else if (
+        slot_states[curr_probe_idx] == OCCUPIED &&
+        order_table[curr_probe_idx].order_ref ==
+            curr_msg.new_order_ref
+    ) begin
+          //a duplicate new order reference
+          next_state = REPLACE_COMMIT;
+
+        end else if (probe_count == 8'd127) begin
+          //the hard stop
+          next_state = REPLACE_COMMIT;
+        end
+      end
+      REPLACE_COMMIT: begin
+        if (free_found && match_found) begin
+          next_state = BBO_SCAN;
+        end else begin
+          next_state = IDLE;
+        end
       end
       BBO_SCAN: begin
         if (bbo_scan_idx == 7'd127) begin
