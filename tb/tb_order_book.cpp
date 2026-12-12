@@ -10,6 +10,34 @@
 #include <vector>
 
 /*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.910 s (elab=0.000, cvt=0.000, bld=0.908); cpu 0.001 s on 24 threads; allocated 20.758 MB
+./obj_orderbook/sim_orderbook
+[PASS] ADD / MPID / price selection / aggregation
+[PASS] Partial / full execution and cancellation
+[PASS] Delete best order / empty book
+[PASS] Collision / wrap-around / tombstone reuse
+[PASS] Input isolation / output backpressure
+[PASS] Unknown order / sticky status
+[PASS] Quantity underflow / no invalid mutation
+[PASS] Duplicate order at occupied slot
+[PASS] Zero-share ADD rejection
+[PASS] Full table / 128-probe limit / 39-bit quantity
+[PASS] Final-slot match and final-slot insertion
+[PASS] All-tombstone lookup / fast insertion
+[PASS] Reset / stale state removal
+[PASS] U: relocation / BUY inheritance / new and old references
+[PASS] U: same-slot / SELL inheritance / chained replacement
+[PASS] U: stale free_idx / collision / probe-chain integrity
+[PASS] U: tombstone destination / best-price aggregation
+[PASS] U: second-lookup wrap-around
+[PASS] U: invalid old ref / identical ref / zero shares / sticky status
+[PASS] U: detectable duplicate / failed commit atomicity
+[PASS] U: full table / 128+128 probes / 39-bit sum / backpressure
+[PASS] U: replacement in tombstone-saturated table
+[PASS] Randomized differential testing (1000 events + drain)
+
 ========================================
 ALL ORDER BOOK TESTS PASSED
 Test groups:     23

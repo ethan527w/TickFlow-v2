@@ -6,6 +6,14 @@
 #include <verilated_vcd_c.h>
 #include "Vaxis_gearbox_8_to_64.h"
 
+/*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.009 s (elab=0.000, cvt=0.000, bld=0.007); cpu 0.001 s on 24 threads; allocated 20.758 MB
+./obj_gearbox/sim_gearbox
+[PASS] Gearbox 8-to-64 verified! All 8 packets (aligned & unaligned) packed with zero errors!
+*/
+
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
     Verilated::traceEverOn(true);

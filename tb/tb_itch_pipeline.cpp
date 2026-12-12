@@ -16,6 +16,91 @@
 #include <string>
 #include <vector>
 
+/*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.009 s (elab=0.000, cvt=0.000, bld=0.008); cpu 0.001 s on 24 threads; allocated 20.758 MB
+./obj_pipeline/sim_pipeline
+
+[RUN ] 01 - Single packet, single message
+       cycles=42 input=8 internal=5 events=1 stalls=0 aborts=0 gaps=0
+[PASS] 01 - Single packet, single message
+
+[RUN ] 02 - All seven ITCH types
+       cycles=81 input=38 internal=33 events=8 stalls=0 aborts=0 gaps=0
+[PASS] 02 - All seven ITCH types
+
+[RUN ] 03 - Consecutive packets
+       cycles=81 input=38 internal=30 events=7 stalls=0 aborts=0 gaps=0
+[PASS] 03 - Consecutive packets
+
+[RUN ] 04 - Mixed supported and unsupported messages
+       cycles=70 input=29 internal=25 events=4 stalls=0 aborts=0 gaps=0
+[PASS] 04 - Mixed supported and unsupported messages
+
+[RUN ] 05 - Heartbeat and End of Session
+       cycles=60 input=23 internal=8 events=2 stalls=0 aborts=0 gaps=0
+[PASS] 05 - Heartbeat and End of Session
+
+[RUN ] 06 - Sequence gap, duplicate and recovery
+       cycles=74 input=30 internal=8 events=2 stalls=0 aborts=0 gaps=2
+[PASS] 06 - Sequence gap, duplicate and recovery
+
+[RUN ] 07 - Directed downstream backpressure
+       cycles=138 input=47 internal=43 events=10 stalls=49 aborts=0 gaps=0
+[PASS] 07 - Directed downstream backpressure
+
+[RUN ] 08 - Randomized packets and backpressure
+       cycles=3278 input=1995 internal=1765 events=333 stalls=216 aborts=0 gaps=0
+[PASS] 08 - Randomized packets and backpressure
+
+[RUN ] 09 - Abort before first ITCH beat
+       cycles=48 input=10 internal=3 events=1 stalls=0 aborts=1 gaps=0
+       Abort prefixes: 0 | stalled=0 | simultaneous_fire=0
+[PASS] 09 - Abort before first ITCH beat
+
+[RUN ] 10 - Abort after two partial ITCH beats
+       cycles=51 input=13 internal=7 events=1 stalls=0 aborts=1 gaps=0
+       Abort prefixes: 2 | stalled=0 | simultaneous_fire=0
+[PASS] 10 - Abort after two partial ITCH beats
+
+[RUN ] 11 - Extra bytes trigger Abort
+       cycles=52 input=14 internal=7 events=1 stalls=0 aborts=1 gaps=0
+       Abort prefixes: 4 | stalled=0 | simultaneous_fire=0
+[PASS] 11 - Extra bytes trigger Abort
+
+[RUN ] 12 - Abort during unsupported message
+       cycles=51 input=13 internal=7 events=1 stalls=0 aborts=1 gaps=0
+       Abort prefixes: 2 | stalled=0 | simultaneous_fire=0
+[PASS] 12 - Abort during unsupported message
+
+[RUN ] 13 - Abort while completed event is stalled
+       cycles=56 input=16 internal=10 events=2 stalls=7 aborts=1 gaps=0
+       Abort prefixes: 0 | stalled=1 | simultaneous_fire=0
+[PASS] 13 - Abort while completed event is stalled
+
+[RUN ] 14 - Simultaneous Abort and output handshake
+       cycles=54 input=15 internal=8 events=2 stalls=2 aborts=1 gaps=0
+       Abort prefixes: 0 | stalled=0 | simultaneous_fire=1
+[PASS] 14 - Simultaneous Abort and output handshake
+
+[RUN ] 15 - Malformed ITCH message, valid Mold framing
+       cycles=56 input=18 internal=13 events=2 stalls=0 aborts=0 gaps=0
+[PASS] 15 - Malformed ITCH message, valid Mold framing
+
+[RUN ] 16 - Zero-length message and recovery
+       cycles=49 input=11 internal=5 events=1 stalls=0 aborts=0 gaps=0
+[PASS] 16 - Zero-length message and recovery
+
+[RUN ] 17 - Truncated header and recovery
+       cycles=45 input=8 internal=3 events=1 stalls=0 aborts=0 gaps=0
+[PASS] 17 - Truncated header and recovery
+
+========================================
+[PASS] ALL 17 M4 INTEGRATION TESTS PASSED
+========================================
+*/
+
 // ============================================================
 // Part 01 - Data Structures
 // ============================================================

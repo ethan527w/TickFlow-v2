@@ -7,6 +7,14 @@
 #include <verilated_vcd_c.h>
 #include "Vaxis_skid_buffer.h"
 
+/*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.000, bld=0.010); cpu 0.000 s on 24 threads; allocated 20.758 MB
+./obj_skid/sim_skid
+[PASS] 200 cycles verified with zero errors! (In-flight beats remaining in buffer: 1)
+*/
+
 struct AxisBeat
 {
     uint64_t data;

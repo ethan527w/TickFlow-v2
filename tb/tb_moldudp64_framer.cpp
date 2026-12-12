@@ -14,6 +14,46 @@
 #include <verilated_vcd_c.h>
 #include "Vmoldudp64_framer.h"
 
+/*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.037 MB sources in 2 modules, into 0.130 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 2.932 s (elab=0.001, cvt=0.009, bld=2.915); cpu 0.019 s on 24 threads; allocated 456.125 MB
+./obj_framer/sim_framer
+[TEST] Single message
+[PASS] Single message | beats=5/5 | lost=0 | input stalls=1 | output stalls=0
+
+[TEST] Multiple messages
+[PASS] Multiple messages | beats=8/8 | lost=0 | input stalls=2 | output stalls=0
+
+[TEST] Exact beat boundaries
+[PASS] Exact beat boundaries | beats=3/3 | lost=0 | input stalls=1 | output stalls=0
+
+[TEST] Sequence continuity
+[PASS] Sequence continuity | beats=15/15 | lost=0 | input stalls=7 | output stalls=0
+
+[TEST] Backpressure
+[PASS] Backpressure | beats=20/20 | lost=0 | input stalls=27 | output stalls=32
+
+[TEST] Heartbeat
+[PASS] Heartbeat | beats=8/8 | lost=0 | input stalls=4 | output stalls=0
+
+[TEST] End of Session
+[PASS] End of Session | beats=0/0 | lost=0 | input stalls=0 | output stalls=0
+
+[TEST] Sequence mismatch and duplicate
+[PASS] Sequence mismatch and duplicate | beats=9/9 | lost=2 | input stalls=11 | output stalls=0
+
+[TEST] Malformed packets
+[PASS] Malformed packets | beats=5/5 | lost=0 | input stalls=23 | output stalls=0
+
+[TEST] Known cut-through limitation
+[PASS] Known cut-through limitation | beats=1/1 | lost=0 | input stalls=0 | output stalls=0
+
+====================================
+[PASS] ALL M4a TESTS PASSED
+====================================
+*/
+
 using DutType = Vmoldudp64_framer;
 using Bytes = std::vector<uint8_t>;
 

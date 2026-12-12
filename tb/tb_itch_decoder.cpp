@@ -14,6 +14,60 @@
 #include <stdexcept>
 #include <vector>
 
+/*
+/*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.034 MB sources in 2 modules, into 0.103 MB in 9 C++ files needing 0.000 MB
+- Verilator: Walltime 3.071 s (elab=0.001, cvt=0.006, bld=3.058); cpu 0.015 s on 24 threads; allocated 775.254 MB
+./obj_itch/sim_itch
+[RUN ] 01 - Add Buy Order
+[PASS] 01 - Add Buy Order
+[RUN ] 02 - Add Sell Order
+[PASS] 02 - Add Sell Order
+[RUN ] 03 - Add Order with MPID
+[PASS] 03 - Add Order with MPID
+[RUN ] 04 - Order Executed
+[PASS] 04 - Order Executed
+[RUN ] 05 - Execution with Price
+[PASS] 05 - Execution with Price
+[RUN ] 06 - Order Cancel
+[PASS] 06 - Order Cancel
+[RUN ] 07 - Order Delete
+[PASS] 07 - Order Delete
+[RUN ] 08 - Order Replace
+[PASS] 08 - Order Replace
+[RUN ] 09 - Back-to-back messages
+[PASS] 09 - Back-to-back messages
+[RUN ] 10 - Unsupported message filtering
+[PASS] 10 - Unsupported message filtering
+[RUN ] 11 - Early TLAST and recovery
+[PASS] 11 - Early TLAST and recovery
+[RUN ] 12 - Late TLAST and recovery
+[PASS] 12 - Late TLAST and recovery
+[RUN ] 13 - Incorrect final TKEEP
+[PASS] 13 - Incorrect final TKEEP
+[RUN ] 14 - Sparse TKEEP
+[PASS] 14 - Sparse TKEEP
+[RUN ] 15 - Incorrect intermediate TKEEP
+[PASS] 15 - Incorrect intermediate TKEEP
+[RUN ] 16 - Directed downstream backpressure
+[PASS] 16 - Directed downstream backpressure
+[RUN ] 17 - Randomized traffic (200 messages)
+[PASS] 17 - Randomized traffic (200 messages)
+[RUN ] 18 - Reset during partial message
+[PASS] 18 - Reset during partial message
+[RUN ] 19 - Reset during pending output
+[PASS] 19 - Reset during pending output
+
+========== Statistics ==========
+Cycles:          2144
+Accepted beats:  1134
+Accepted events: 229
+Stalled cycles:  154
+
+[PASS] ALL 19 M4b TESTS PASSED
+*/
+
 // ============================================================
 // Part 01 - Data Structures
 // ============================================================

@@ -7,6 +7,14 @@
 #include <verilated_vcd_c.h>
 #include "Veth_ipv4_udp_parser.h"
 
+/*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.889 s (elab=0.000, cvt=0.000, bld=0.888); cpu 0.001 s on 24 threads; allocated 20.758 MB
+./obj_parser/sim_parser
+[PASS] Ethernet/IPv4/UDP Parser verified! Filtered 4 junk frames and extracted all 7 aligned payload beats cleanly!
+*/
+
 struct Beat {
     uint64_t data;
     uint8_t  keep;
