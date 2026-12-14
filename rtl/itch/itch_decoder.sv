@@ -152,7 +152,7 @@ module itch_decoder (
       case (m_msg_type)
         MSG_A, MSG_F: begin
           //assume side here can only be B or S
-          m_side   = (buffer[2][31:24] == "S");
+          m_side   = (buffer[2][31:24] == "B");
           m_shares = {buffer[2][39:32], buffer[2][47:40], buffer[2][55:48], buffer[2][63:56]};
           m_price  = {buffer[4][7:0], buffer[4][15:8], buffer[4][23:16], buffer[4][31:24]};
         end
