@@ -15,3 +15,4 @@ vivado_pid*.debug
 
 # templates
 docs/template
+docs/misc
