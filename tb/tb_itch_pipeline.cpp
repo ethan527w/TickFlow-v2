@@ -113,6 +113,8 @@ struct AxisBeat {
     bool     last = false;
 };
 
+constexpr bool BUY = true, SELL = false;
+
 struct OrderEvent {
     uint8_t  msg_type      = 0;
     uint16_t stock_locate  = 0;
@@ -248,7 +250,7 @@ static Bytes make_message(const OrderEvent& e) {
         case 'A':
         case 'F':
 
-            bytes.push_back(e.side ? 'S' : 'B');
+            bytes.push_back(e.side == BUY ? 'B' : 'S');
 
             append_be(bytes, e.shares, 4);
             append_ascii(bytes, "TEST    ");
@@ -1083,13 +1085,13 @@ int main(int argc, char** argv) {
         const auto A = make_event(
             'A', 0x1234,
             0x1122334455667788ULL,
-            false, 0x12345678, 0x23456789
+            BUY, 0x12345678, 0x23456789
         );
 
         const auto F = make_event(
             'F', 0x2345,
             0x2132435465768798ULL,
-            true, 0x11223344, 0x55667788
+            SELL, 0x11223344, 0x55667788
         );
 
         const auto E = make_event(
@@ -1147,6 +1149,9 @@ int main(int argc, char** argv) {
         // ----------------------------------------------------
 
         test("02 - All seven ITCH types", [&] {
+
+            if (a.at(19) != 'B' || f.at(19) != 'S')
+                throw std::runtime_error("Wrong wire side for A buy or F sell");
 
             tb.enqueue(
                 make_packet(1, {a, f, e, c, x, d, u}),

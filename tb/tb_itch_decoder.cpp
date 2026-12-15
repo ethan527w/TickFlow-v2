@@ -72,6 +72,8 @@ Stalled cycles:  154
 // Part 01 - Data Structures
 // ============================================================
 
+constexpr bool BUY = true, SELL = false;
+
 struct OrderEvent {
     uint8_t  msg_type      = 0;
     uint16_t stock_locate  = 0;
@@ -206,7 +208,7 @@ static Bytes make_message(const OrderEvent& e) {
         case 'A':
         case 'F':
 
-            bytes.push_back(e.side ? 'S' : 'B');
+            bytes.push_back(e.side == BUY ? 'B' : 'S');
 
             append_be(bytes, e.shares, 4);
             append_ascii(bytes, "TEST    "); // Stock: 8B
@@ -725,19 +727,19 @@ int main(int argc, char** argv) {
         const auto A_buy = make_event(
             'A', 0x1234,
             0x1122334455667788ULL,
-            false, 0x12345678, 0x23456789
+            BUY, 0x12345678, 0x23456789
         );
 
         const auto A_sell = make_event(
             'A', 0x2345,
             0x8877665544332211ULL,
-            true, 0x01020304, 0x10203040
+            SELL, 0x01020304, 0x10203040
         );
 
         const auto F = make_event(
             'F', 0x3456,
             0x2132435465768798ULL,
-            true, 0x11223344, 0x55667788
+            SELL, 0x11223344, 0x55667788
         );
 
         const auto E = make_event(
@@ -1113,6 +1115,26 @@ int main(int argc, char** argv) {
             tb.reset();
 
             tb.enqueue_event(D);
+            tb.run();
+        });
+
+        test("20 - Raw A/F side bytes map B to 1 and S to 0", [&] {
+            // Bypass make_message and the symbolic side constants so a
+            // matching inversion in the encoder and RTL cannot pass.
+            Bytes raw(36, 0);
+            raw[0] = 'A';
+            raw[2] = 1;    // Stock locate
+            raw[18] = 7;   // Order reference
+            raw[23] = 10;  // Shares
+            raw[35] = 99;  // Price
+            for (char type : {'A', 'F'}) {
+                raw[0] = type;
+                if (type == 'F') append_ascii(raw, "ABCD");
+                raw[19] = 'B';
+                tb.enqueue(pack_beats(raw, make_event(type, 1, 7, true, 10, 99)));
+                raw[19] = 'S';
+                tb.enqueue(pack_beats(raw, make_event(type, 1, 7, false, 10, 99)));
+            }
             tb.run();
         });
 
