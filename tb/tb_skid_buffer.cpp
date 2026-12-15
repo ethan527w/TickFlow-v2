@@ -68,12 +68,14 @@ int main(int argc, char **argv)
     uint64_t next_tx_data = 0x1000;
     bool can_send_new = 1;
 
-    // downstream
-    for (int cycle = 0; cycle < 200; ++cycle)
+    // Finish any stalled transfer, drain both slots, then check for duplicates.
+    constexpr int random_cycles = 200;
+    constexpr int drain_cycles = 5;
+    for (int cycle = 0; cycle < random_cycles + drain_cycles; ++cycle)
     {
         half_tick(0); // negedge
 
-        if (cycle < 10)
+        if (cycle >= random_cycles || cycle < 10)
         {
             dut->m_tready = 1;
         }
@@ -89,7 +91,7 @@ int main(int argc, char **argv)
         // upstream
         if (can_send_new)
         {
-            if (rand() % 10 < 8) // 80% to send a data, 20% send nothing
+            if (cycle < random_cycles && rand() % 10 < 8)
             {
                 dut->s_tvalid = 1;
                 dut->s_tdata = next_tx_data++;
@@ -148,8 +150,11 @@ int main(int argc, char **argv)
     }
 
     // Ending
-    std::cout << "[PASS] 200 cycles verified with zero errors! "
-              << "(In-flight beats remaining in buffer: " << expected_q.size() << ")\n";
+    if (!expected_q.empty() || !can_send_new) {
+        std::cerr << "[FAIL] Skid buffer did not drain\n";
+        return 1;
+    }
+    std::cout << "[PASS] 200 random cycles + drain, no outstanding beats\n";
 
     dut->final();
     tfp->close();
