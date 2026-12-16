@@ -13,6 +13,7 @@ ORDERBOOK_TB  := tb_order_book.cpp
 
 FRAMER_RTL := $(RTL_ITCH)/moldudp64_framer.sv
 ITCH_RTL   := $(RTL_ITCH)/itch_decoder.sv
+FILTER_RTL := $(RTL_ITCH)/stock_locate_filter.sv
 
 PIPELINE_RTL := $(FRAMER_RTL) \
                 $(ITCH_RTL) \
@@ -21,10 +22,16 @@ PIPELINE_RTL := $(FRAMER_RTL) \
 ITCH_TB     := tb_itch_decoder.cpp
 PIPELINE_TB := tb_itch_pipeline.cpp
 
-.PHONY: all skid gearbox parser framer itch pipeline orderbook \
-        lint_framer lint_itch lint_pipeline lint_orderbook clean
+TOP_RTL := ../rtl/top/tickflow_top.sv \
+           $(RTL_COMMON)/axis_gearbox_8_to_64.sv \
+           $(RTL_COMMON)/axis_skid_buffer.sv \
+           $(RTL_PARSER)/eth_ipv4_udp_parser.sv \
+           $(PIPELINE_RTL) $(FILTER_RTL) $(ORDERBOOK_RTL)
 
-all: skid gearbox parser framer itch pipeline orderbook
+.PHONY: all skid gearbox parser framer itch pipeline orderbook filter top top_params \
+        lint_framer lint_itch lint_pipeline lint_orderbook lint_top clean
+
+all: skid gearbox parser framer itch pipeline orderbook filter
 
 # ============================================================
 # M1 / M2 - Common Modules
@@ -101,18 +108,47 @@ lint_pipeline:
 # M5 - Order Book
 # ============================================================
 
-orderbook: $(ORDERBOOK_RTL) $(ORDERBOOK_TB)
+orderbook: $(ORDERBOOK_RTL) $(ORDERBOOK_TB) order_book_model.hpp
 	$(VERILATOR) $(VFLAGS) --assert -Wno-fatal \
 		--top-module order_book \
 		--Mdir obj_orderbook \
 		-CFLAGS "-std=c++17" \
-		-o sim_orderbook $^
+		-o sim_orderbook $(ORDERBOOK_RTL) $(ORDERBOOK_TB)
 	./obj_orderbook/sim_orderbook
 
 lint_orderbook:
 	$(VERILATOR) --lint-only -Wall --assert \
 		--top-module order_book \
 		$(ORDERBOOK_RTL)
+
+# ============================================================
+# M6 - Keep the top-level simulations separate during integration.
+# ============================================================
+
+filter: $(FILTER_RTL) tb_stock_locate_filter.cpp
+	$(VERILATOR) $(VFLAGS) --assert \
+		--top-module stock_locate_filter \
+		--Mdir obj_filter -CFLAGS "-std=c++17" -o sim_filter $^
+	./obj_filter/sim_filter
+
+# Keep the known unused stock-locate field visible, but reject wiring faults.
+TOP_CHECKS := --assert -Wno-fatal -Werror-IMPLICIT -Werror-PINMISSING \
+              -Werror-UNDRIVEN -Werror-WIDTH -Werror-MULTIDRIVEN
+
+lint_top: $(TOP_RTL)
+	$(VERILATOR) --lint-only -Wall $(TOP_CHECKS) --top-module tickflow_top $^
+
+# Toggle bit 15 of each default. Use a separate build directory so the
+# default run still exercises the RTL defaults without parameter overrides.
+top_params: OVERRIDES := "-GTARGET_PORT=16'd45113" "-GTARGET_STOCK_LOCATE=16'd32769"
+top_params: TB_FLAGS := -DTEST_PORT=45113 -DTEST_LOCATE=32769
+top top_params: $(TOP_RTL) tb_tickflow_top.cpp order_book_model.hpp
+	$(VERILATOR) $(VFLAGS) $(TOP_CHECKS) $(OVERRIDES) \
+		--top-module tickflow_top \
+		--Mdir obj_$@ \
+		-CFLAGS "-std=c++17 $(TB_FLAGS)" \
+		-o sim_top $(TOP_RTL) tb_tickflow_top.cpp
+	./obj_$@/sim_top
 
 # ============================================================
 # Cleanup
