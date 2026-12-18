@@ -21,10 +21,8 @@ module itch_decoder (
     output logic [63:0] m_new_order_ref,  // type U only
     output logic        m_side,
     output logic [31:0] m_shares,
-    output logic [31:0] m_price
-
-    //Sideband Telemetry
-    //nothing to add here yet
+    output logic [31:0] m_price,
+    output logic        decode_error
 );
 
   //define letters
@@ -88,6 +86,11 @@ module itch_decoder (
       end
     end
 
+    // Byte 19 of Add and Add with MPID is the wire side.
+    if (beat_cnt == 3'd2 && (buffer[0][7:0] == MSG_A || buffer[0][7:0] == MSG_F)
+        && s_tdata[31:24] != "B" && s_tdata[31:24] != "S")
+      beat_ok = 1'b0;
+
   end
   always_ff @(posedge clk or negedge rst_n) begin : state_register
     if (!rst_n) begin
@@ -95,7 +98,10 @@ module itch_decoder (
       beat_cnt <= '0;
       skip_msg <= '0;
       m_tvalid <= '0;
+      decode_error <= 1'b0;
     end else begin
+      // Skip unimplemented types without marking the feed corrupt.
+      decode_error <= s_fire && !skip_msg && expected_len != 0 && !beat_ok;
       if (m_fire) begin
         m_tvalid <= '0;
       end
@@ -151,7 +157,6 @@ module itch_decoder (
 
       case (m_msg_type)
         MSG_A, MSG_F: begin
-          //assume side here can only be B or S
           m_side   = (buffer[2][31:24] == "B");
           m_shares = {buffer[2][39:32], buffer[2][47:40], buffer[2][55:48], buffer[2][63:56]};
           m_price  = {buffer[4][7:0], buffer[4][15:8], buffer[4][23:16], buffer[4][31:24]};

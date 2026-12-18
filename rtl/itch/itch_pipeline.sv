@@ -22,7 +22,9 @@ module itch_pipeline (
     output logic [31:0] m_price,
 
     // Sideband Telemetry
-    output logic pkg_lost
+    output logic pkg_lost,
+    output logic framing_error,
+    output logic decode_error
 );
 
   logic [63:0] itch_tdata;
@@ -49,7 +51,8 @@ module itch_pipeline (
       .m_tready(itch_tready),
 
       .m_abort (itch_abort),
-      .pkg_lost(pkg_lost)
+      .pkg_lost(pkg_lost),
+      .framing_error(framing_error)
   );
 
   itch_decoder u_decoder (
@@ -71,7 +74,8 @@ module itch_pipeline (
       .m_new_order_ref(m_new_order_ref),
       .m_side         (m_side),
       .m_shares       (m_shares),
-      .m_price        (m_price)
+      .m_price        (m_price),
+      .decode_error   (decode_error)
   );
 
 

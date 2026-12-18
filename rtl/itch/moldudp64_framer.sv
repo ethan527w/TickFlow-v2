@@ -22,7 +22,8 @@ module moldudp64_framer (
     output logic m_abort,
 
     //Sideband telemetry
-    output logic pkg_lost
+    output logic pkg_lost,
+    output logic framing_error
 );
 
   //declaring FSM states
@@ -63,6 +64,8 @@ module moldudp64_framer (
 
   // Sequence tracking - register
   logic [63:0] expected_seq;
+  logic sequence_mismatch;
+  assign sequence_mismatch = curr_state == HEADER2 && count >= 5'd12 && seq_num != expected_seq;
 
 
   //handshake signals
@@ -94,9 +97,14 @@ module moldudp64_framer (
     if (!rst_n) begin
       curr_state <= HEADER1;
       m_abort <= 1'b0;
+      framing_error <= 1'b0;
+      pkg_lost <= 1'b0;
     end else begin
       curr_state <= next_state;
       m_abort <= curr_state == PAYLOAD && next_state == DROP;
+      // Report entry into DROP once, including failures before PAYLOAD.
+      pkg_lost <= sequence_mismatch;
+      framing_error <= curr_state != DROP && next_state == DROP && !sequence_mismatch;
     end
   end
 
@@ -114,7 +122,7 @@ module moldudp64_framer (
       HEADER2: begin
         //
         if (count >= 5'd12) begin
-          if (seq_num != expected_seq) begin
+          if (sequence_mismatch) begin
             next_state = DROP;
           end else if (msg_count == 16'd0 || msg_count == 16'hFFFF) begin
             //check Heartbeat'0 and End of Session'1
@@ -222,9 +230,7 @@ module moldudp64_framer (
       rem_bytes       <= '0;
       expected_seq    <= 64'd1;
       packet_end_seen <= 1'b0;
-      pkg_lost        <= 1'b0;
     end else begin
-      pkg_lost <= 1'b0;
       // Packet boundary tracking - packet_end_seen
       if (curr_state != HEADER1 && next_state == HEADER1) begin
         packet_end_seen <= '0;
@@ -241,11 +247,6 @@ module moldudp64_framer (
           if (next_state == LENGTH) begin
             //normal case
             rem_msgs <= msg_count;
-          end
-          if (count >= 5'd12 && seq_num != expected_seq) begin
-            //Sequence Mismatch
-            //see the state transition in 2nd always_comb PAYLOAD case
-            pkg_lost <= 1'b1;
           end
         end
         LENGTH: begin
