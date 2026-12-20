@@ -4,6 +4,14 @@
 #include <cstdint>
 #include <iostream>
 
+/*
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
+- Verilator: Built from 0.030 MB sources in 2 modules, into 0.050 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 3.021 s (elab=0.000, cvt=0.003, bld=3.012); cpu 0.010 s on 24 threads; allocated 518.910 MB
+./obj_filter/sim_filter
+[PASS] 0 of 139 filter samples failed
+*/
+
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
     Vstock_locate_filter dut;

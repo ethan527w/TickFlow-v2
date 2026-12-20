@@ -28,7 +28,9 @@ TOP_RTL := ../rtl/top/tickflow_top.sv \
            $(RTL_PARSER)/eth_ipv4_udp_parser.sv \
            $(PIPELINE_RTL) $(FILTER_RTL) $(ORDERBOOK_RTL)
 
-.PHONY: all skid gearbox parser framer itch pipeline orderbook filter top top_params \
+TOP_HEADERS := tickflow_test.hpp order_book_model.hpp
+
+.PHONY: all skid gearbox parser framer itch pipeline orderbook filter top top_params perf random validity \
         lint_framer lint_itch lint_pipeline lint_orderbook lint_top clean
 
 all: skid gearbox parser framer itch pipeline orderbook filter
@@ -142,13 +144,30 @@ lint_top: $(TOP_RTL)
 # default run still exercises the RTL defaults without parameter overrides.
 top_params: OVERRIDES := "-GTARGET_PORT=16'd45113" "-GTARGET_STOCK_LOCATE=16'd32769"
 top_params: TB_FLAGS := -DTEST_PORT=45113 -DTEST_LOCATE=32769
-top top_params: $(TOP_RTL) tb_tickflow_top.cpp order_book_model.hpp
+top top_params: $(TOP_RTL) tb_tickflow_top.cpp $(TOP_HEADERS) random_orders.hpp
 	$(VERILATOR) $(VFLAGS) $(TOP_CHECKS) $(OVERRIDES) \
 		--top-module tickflow_top \
 		--Mdir obj_$@ \
 		-CFLAGS "-std=c++17 $(TB_FLAGS)" \
 		-o sim_top $(TOP_RTL) tb_tickflow_top.cpp
 	./obj_$@/sim_top
+
+SEED ?= 0x5449434B
+random: top
+	./obj_top/sim_top random $(SEED)
+
+validity: $(TOP_RTL) tb_tickflow_validity.cpp $(TOP_HEADERS)
+	$(VERILATOR) $(VFLAGS) $(TOP_CHECKS) --public-flat-rw \
+		--top-module tickflow_top --Mdir obj_validity \
+		-CFLAGS "-std=c++17" -o sim_validity $(TOP_RTL) tb_tickflow_validity.cpp
+	./obj_validity/sim_validity
+
+# Observe order-book handshakes and FSM residency without changing the RTL.
+perf: $(TOP_RTL) tb_tickflow_perf.cpp $(TOP_HEADERS)
+	$(VERILATOR) $(VFLAGS) $(TOP_CHECKS) --public-flat-rw \
+		--top-module tickflow_top --Mdir obj_perf \
+		-CFLAGS "-std=c++17" -o sim_perf $(TOP_RTL) tb_tickflow_perf.cpp
+	./obj_perf/sim_perf obj_perf/perf.csv
 
 # ============================================================
 # Cleanup
