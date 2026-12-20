@@ -27,12 +27,15 @@ The locate is a numeric identifier for the current trading day.
 | `m_bid_share`, `m_ask_share` | Out | 39 each | Total shares at the corresponding best price |
 | `m_status_stable` | Out | 1 | Book's sticky local health flag |
 | `pkg_lost` | Out | 1 | Sequence mismatch pulse from the ITCH pipeline |
+| `framing_error` | Out | 1 | Selected UDP datagram or MoldUDP64 framing fault |
+| `decode_error` | Out | 1 | Invalid supported ITCH message |
+| `book_valid` | Out | 1 | Live trust flag for the book and any cached BBO |
 
 Use a distinct net bundle per row. The prefixes below are suggestions.
 For every link, connect producer `m_*` to consumer `s_*`. Only `tready`
 travels backward. For example, skid `s_tready` drives `gb_tready`, which
-connects to gearbox `m_tready`. The external `m_tready` connects only to
-the book.
+connects to gearbox `m_tready`. The top level gates transfers into and out
+of the book using the [validity rules](#sequence-and-status).
 
 | Producer | Bundle | Consumer | Payload |
 | --- | --- | --- | --- |
@@ -40,13 +43,13 @@ the book.
 | `axis_skid_buffer` | `skid_*` | `eth_ipv4_udp_parser` | Ethernet beat |
 | `eth_ipv4_udp_parser` | `udp_*` | `itch_pipeline` | UDP payload beat |
 | `itch_pipeline` | `event_*` | `stock_locate_filter` | Decoded event |
-| `stock_locate_filter` | `book_*` | `order_book` | Selected event |
+| `stock_locate_filter` | `filtered_valid/ready`, `book_*` | `order_book` via validity gate | Selected event |
 
 A **beat** carries `tdata[63:0]`, `tkeep[7:0]` and `tlast` alongside
 `tvalid` and `tready`. Lane 0 carries the earliest byte. Input frames
 start at the destination MAC and omit preamble, SFD and FCS. Use untagged
-Ethernet, IPv4 with a 20-byte header and UDP. The parser uses the frame
-boundary to end the payload. Extra trailing padding is outside this test.
+Ethernet, IPv4 with a 20-byte header and UDP. Strip padding before this
+interface. The parser checks the declared lengths against the frame boundary.
 
 An **event** carries all seven fields below in one transfer. There is no
 `tkeep` or `tlast` on an event link. The producer holds valid and the
@@ -69,6 +72,8 @@ event bundle on `s_*` and exposes it unchanged on `m_*`. It compares the
 full 16-bit locate and controls the two handshakes. It has no clock, reset,
 queue or registered latency. An unselected input can be consumed locally
 while the book is busy. No event can bypass a stalled selected event.
+This table assumes a healthy book. During a fault, the top level keeps
+the filter output ready and discards matching events too.
 
 | Input valid | Locate matches | Book ready | Input ready | Output valid | Input transfer | Output transfer |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -125,17 +130,57 @@ and sets the flag to 1.
 
 ### Sequence and status
 
-`itch_pipeline` contains the MoldUDP64 framer and ITCH decoder. The framer
-starts at sequence 1. A sequence mismatch drops the packet, pulses
-`pkg_lost` and leaves the expected sequence unchanged. Expose this pulse
-independently of the BBO handshake. A missing packet can leave the book
-stale even with `m_status_stable = 1`. The current milestone exposes both
-signals separately. It does not implement feed recovery.
+The MoldUDP64 framer expects sequence 1 after reset. It advances once per
+complete message, including other stocks. A mismatched packet is dropped
+without advancing the expected sequence. This includes duplicates and
+out-of-order packets. The missing range could contain a Delete or Replace
+for the selected stock, regardless of the next packet's contents.
+
+- `pkg_lost` pulses for one cycle when the framer detects a mismatch.
+- `framing_error` combines the parser and MoldUDP64 framing error pulses.
+- `decode_error` pulses on the first invalid beat of a supported message.
+- `m_status_stable` reports only local order book health.
+- `book_valid` falls in the same cycle as any reported fault and stays low until
+  reset. Invalidate cached quotes immediately, even when no BBO transfers.
+- While invalid, continue draining the input and block new book updates.
+  An operation already accepted can finish internally. Suppress its result
+  unless the quote was already offered and stalled.
+- A stalled offer keeps `m_tvalid` and its payload stable through handshake.
+  Keep accepting transfers and discard any with `book_valid = 0`. The live
+  flag is independent of the stalled payload.
+
+```systemverilog
+assign use_bbo = m_tvalid && m_tready && book_valid;
+```
+
+Reset clears the table and forces `book_valid` low. On release the empty
+book is ready for a clean stream starting at sequence 1. After a loss,
+replay from that starting point and wait for catch-up before using live
+quotes. The hardware has no replay, catch-up indicator or silence timeout.
+It cannot detect a missing final packet without later sequence evidence.
+
+### Malformed input
+
+| Stage | Invalidates the book | Ignored without a fault |
+| --- | --- | --- |
+| Ethernet / IPv4 / UDP | Selected port with incomplete UDP header, empty payload, first fragment with more fragments, inconsistent IP/UDP lengths or actual byte count | Other ports, unidentifiable short frames, unsupported IP headers, non-initial fragments |
+| MoldUDP64 | Truncated header, length or body, zero message length, missing messages or trailing bytes | Correctly sequenced header-only heartbeat and end-of-session packets |
+| ITCH | A/F/E/C/X/D/U length or beat format error, A/F side other than B or S | Unimplemented message types |
+
+The decoder checks supported types before filtering by stock. Even a bad
+message for another stock invalidates the book. A properly framed but
+malformed Replace advances the Mold sequence and can leave `pkg_lost` low.
+The decoder must independently report the failure and suppress the event.
+
+The pipeline streams messages without packet rollback. A later error can
+invalidate earlier results but cannot retract a completed transfer. Error
+signals identify detection events, not a count of bad packets. Checksums,
+session identity and full ITCH field validation are outside this scope.
 
 ## Integration checks
 
 Run from the repository root. The eight targets in `make -C tb all`
-include the filter. The two top-level simulations are separate targets.
+include the filter. The top-level simulations are separate targets.
 
 | Command | Acceptance criteria |
 | --- | --- |
@@ -143,6 +188,8 @@ include the filter. The two top-level simulations are separate targets.
 | `make -C tb lint_top` | Resolve missing pins, undeclared nets, width errors and undriven signals before simulation. |
 | `make -C tb top` | Four frames produce ten BBO transfers against the independent [reference model](../tb/order_book_model.hpp). |
 | `make -C tb top_params` | Repeat with UDP port 45113 and locate 32769. Only bit 15 changes in each parameter, exposing truncated or unconnected overrides. |
+| `make -C tb random` | Check 10,000 target events plus drain deletes against the model with mixed stocks, 1–12 messages per frame, collision pressure, input gaps and BBO stalls. Override with `SEED=42`. |
+| `make -C tb validity` | Check sequence gaps, late Replace, duplicates, stalled and in-flight quotes, local rejection, reset, malformed input and harmless traffic. Monitor book handshakes, error classes and BBO transfers. |
 
 The [top-level test](../tb/tb_tickflow_top.cpp) checks each intermediate
 snapshot. Quantities below use the format `shares @ price`.

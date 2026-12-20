@@ -16,13 +16,15 @@ TickFlow is an FPGA market data pipeline for Nasdaq TotalView-ITCH 5.0, written 
 | --- | --- |
 | `axis_gearbox_8_to_64` | Packs an 8-bit input stream into 64-bit AXI4-Stream beats. |
 | `axis_skid_buffer` | Buffers AXI4-Stream traffic under downstream backpressure. |
-| `eth_ipv4_udp_parser` | Parses Ethernet, IPv4, and UDP headers and extracts the selected UDP payload. |
+| `eth_ipv4_udp_parser` | Selects a UDP port and checks header lengths and delivered byte count. |
 | `moldudp64_framer` | Checks sequence numbers and aligns messages using a 16-byte buffer. |
-| `itch_decoder` | Decodes seven order lifecycle message types (A, F, E, C, X, D, U). |
+| `itch_decoder` | Checks message length and Add side, then decodes seven order lifecycle types (A, F, E, C, X, D, U). |
 | `itch_pipeline` | Connects the framer and decoder and propagates aborts for truncated messages. |
 | `stock_locate_filter` | Selects one stock after sequence tracking and consumes other events locally. |
 | `order_book` | Tracks up to 128 live orders using linear probing and tombstones. Recomputes best prices and aggregate quantities after each successful update, including Replace. |
-| `tickflow_top` | Connects the Ethernet byte input to the BBO output and exposes sequence mismatches separately from book status. |
+| `tickflow_top` | Stops book updates and clears `book_valid` on sequence, framing, decoding or local book faults. |
+
+Use a BBO only on `m_tvalid && m_tready && book_valid`. Discard cached quotes as soon as `book_valid` falls, including during output stalls. A late packet cannot rearm the book. See [sequence and status](docs/requirement.md#sequence-and-status) for reset and replay requirements.
 
 ## Repository layout
 
@@ -36,7 +38,7 @@ TickFlow is an FPGA market data pipeline for Nasdaq TotalView-ITCH 5.0, written 
 
 ## Verification
 
-The eight baseline targets and both top-level RTL simulations passed a fresh Verilator 5.050 build on Ubuntu. Each top-level run checked four Ethernet frames and ten BBO transfers against an independent C++ model, with four cycles of backpressure on the first snapshot. See the [integration checks](docs/requirement.md#integration-checks) for the frames and expected results.
+The eight baseline targets and top-level simulations passed a fresh Verilator 5.050 build on Ubuntu. Both directed configurations check four Ethernet frames and ten BBO transfers against an independent C++ model. See the [integration checks](docs/requirement.md#integration-checks) and [randomized results](docs/results.md#end-to-end-verification).
 
 | Make target | Verified scenarios | Count |
 | --- | --- | ---: |
@@ -50,6 +52,8 @@ The eight baseline targets and both top-level RTL simulations passed a fresh Ver
 | `filter` | Individual samples covering all handshake combinations, payload integrity and a synthetic stall | 139 |
 | `top` | BBO snapshots with UDP port 12345 and stock locate 1 | 10 |
 | `top_params` | BBO snapshots with UDP port 45113 and stock locate 32769 | 10 |
+| `random` | Target events per seed across all seven ITCH types, plus final deletes | 10,000 |
+| `validity` | Seven sequence, BBO and book health cases plus 18 [malformed input and control scenarios](docs/requirement.md#malformed-input) | 25 |
 
 The gearbox and parser each exercise their vectors in a single testbench run. Randomized inputs inside named cases count toward their parent case. For example, one decoder case processes 200 randomized ITCH messages and one integration case sends 100 randomized MoldUDP64 packets.
 
@@ -58,8 +62,19 @@ The gearbox and parser each exercise their vectors in a single testbench run. Ra
 Requires Verilator, GNU Make and a C++17 compiler. Verilator reports one unused-field warning because the book stores the stock locate after the upstream filter has already selected the stock.
 
 ```bash
-make -C tb lint_top all top top_params
+make -C tb lint_top all top top_params random validity
+make -C tb random SEED=42
 ```
+
+### Add order benchmark
+
+See the [benchmark results and charts](docs/results.md) for a quick overview.
+
+Run `make -C tb perf` to measure latency and output spacing in RTL simulation.
+For two 64-order bursts, the mean BBO transfer interval rose from 132 cycles
+with distinct starting slots to 164 cycles with all references hashing to
+slot 7. The [performance report](docs/performance.md) gives the measurement
+boundaries, workload, per-event CSV location and limitations.
 
 ### Integration waveform
 
@@ -69,8 +84,8 @@ The trace shows back-to-back ITCH messages. The highlighted intervals show downs
 
 ## Roadmap
 
-- Measure end-to-end latency and throughput in simulation and evaluate FPGA timing in Vivado.
-- Extend abnormal-input tests and define how sequence gaps affect book validity.
+- Extend the Add benchmark to mixed order events and evaluate FPGA timing in Vivado.
+- Evaluate feed recovery after a detected fault.
 - Add A/B feed arbitration and compare CAM-based and BRAM hash-table order lookup.
 - Explore strategy, risk, and order entry stages.
 
