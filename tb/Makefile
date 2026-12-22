@@ -31,7 +31,7 @@ TOP_RTL := ../rtl/top/tickflow_top.sv \
 TOP_HEADERS := tickflow_test.hpp order_book_model.hpp
 
 .PHONY: all skid gearbox parser framer itch pipeline orderbook filter top top_params perf random validity \
-        lint_framer lint_itch lint_pipeline lint_orderbook lint_top clean
+        lint_framer lint_itch lint_pipeline lint_orderbook lint_top board clean
 
 all: skid gearbox parser framer itch pipeline orderbook filter
 
@@ -161,6 +161,14 @@ validity: $(TOP_RTL) tb_tickflow_validity.cpp $(TOP_HEADERS)
 		--top-module tickflow_top --Mdir obj_validity \
 		-CFLAGS "-std=c++17" -o sim_validity $(TOP_RTL) tb_tickflow_validity.cpp
 	./obj_validity/sim_validity
+
+BOARD_RTL := ../rtl/top/tickflow_board_top.sv ../rtl/board/reset_synchronizer.sv \
+             ../rtl/board/packet_generator.sv
+
+board: $(TOP_RTL) $(BOARD_RTL) board_sim.sv tb_board.cpp $(TOP_HEADERS)
+	$(VERILATOR) $(VFLAGS) $(TOP_CHECKS) --top-module board_sim --Mdir obj_board \
+		-CFLAGS "-std=c++17" -o sim_board $(TOP_RTL) $(BOARD_RTL) board_sim.sv tb_board.cpp
+	./obj_board/sim_board
 
 # Observe order-book handshakes and FSM residency without changing the RTL.
 perf: $(TOP_RTL) tb_tickflow_perf.cpp $(TOP_HEADERS)
