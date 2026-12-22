@@ -1,0 +1,5 @@
+# Preserve the Vivado payloads and checksum inputs byte for byte.
+*.ila binary
+*.csv -text
+*.vcd -text
+implementation.txt -text

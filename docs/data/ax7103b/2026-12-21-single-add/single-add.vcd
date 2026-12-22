@@ -1,0 +1,201 @@
+$date
+        2026-Dec-21 09:27:16
+$end
+$version
+        Vivado v2023.1 (64-bit)
+$end
+$timescale
+        1ps
+$end
+$scope module dut $end
+$var reg 1 " first_fire $end
+$var reg 1 # rx_valid $end
+$var reg 1 $ rx_ready $end
+$var reg 8 % rx_data [7:0] $end
+$var reg 1 - rx_last $end
+$var reg 1 . bbo_valid $end
+$var reg 1 / book_valid $end
+$var reg 1 0 bid_valid $end
+$var reg 32 1 bid_price [31:0] $end
+$var reg 39 Q bid_share [38:0] $end
+$var reg 1 x ask_valid $end
+$var reg 32 y ask_price [31:0] $end
+$var reg 39 ;" ask_share [38:0] $end
+$var reg 1 b" decode_error $end
+$var reg 1 c" framing_error $end
+$var reg 1 d" pkg_lost $end
+$var reg 1 e" stable $end
+$var reg 1 f" core_rst_n $end
+$var reg 1 g" sent $end
+$var reg 1 h" _TRIGGER $end
+$var reg 1 i" _WINDOW $end
+$var reg 1 j" _GAP $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+0"
+0#
+1$
+b1 %
+0-
+0.
+1/
+00
+b0 1
+b0 Q
+0x
+b0 y
+b0 ;"
+0b"
+0c"
+0d"
+1e"
+1f"
+0g"
+0h"
+1i"
+0j"
+$end
+#128
+1"
+1#
+1h"
+#129
+0"
+b0 %
+#130
+b1011110 %
+#131
+b1 %
+#134
+b10 %
+#135
+b0 %
+#139
+b1 %
+#140
+b1000 %
+#141
+b0 %
+#142
+b1000101 %
+#143
+b0 %
+#145
+b1010110 %
+#146
+b0 %
+#147
+b1 %
+#148
+b1000000 %
+#149
+b0 %
+#150
+b1000000 %
+#151
+b10001 %
+#152
+b10001000 %
+#153
+b10010010 %
+#154
+b11000000 %
+#155
+b0 %
+#156
+b10 %
+#157
+b1 %
+#158
+b11101111 %
+#159
+b1 %
+#162
+b11010100 %
+#163
+b110001 %
+#164
+b110000 %
+#165
+b111001 %
+#166
+b0 %
+#167
+b1000010 %
+#168
+b0 %
+#170
+b1010100 %
+#171
+b1000101 %
+#172
+b1010011 %
+#173
+b1010100 %
+#174
+b110000 %
+#179
+b110001 %
+#180
+b0 %
+#187
+b1 %
+#188
+b0 %
+#189
+b1 %
+#190
+b0 %
+#191
+b100100 %
+#192
+b1000001 %
+#193
+b0 %
+#194
+b1 %
+#195
+b0 %
+#202
+b1 %
+#203
+b0 %
+#210
+b111 %
+#211
+b1000010 %
+#212
+b0 %
+#215
+b1100100 %
+#216
+b1010100 %
+#217
+b1000101 %
+#218
+b1010011 %
+#219
+b1010100 %
+#220
+b100000 %
+#224
+b0 %
+#226
+b100111 %
+#227
+b10000 %
+1-
+#228
+0#
+0-
+1g"
+#243
+10
+b10011100010000 1
+b1100100 Q
+#363
+1.
+#364
+0.
