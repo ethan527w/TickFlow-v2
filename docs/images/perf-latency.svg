@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 280" width="940" height="280" role="img" aria-labelledby="title desc" font-family="Times New Roman, Liberation Serif, Times, serif">
+<title id="title">End-to-end latency</title>
+<desc id="desc">Mean cycles per Add, split at the last accepted byte and book acceptance. Labels on the right give totals.</desc>
+<style>@media (prefers-color-scheme:dark){[fill="#20262b"]{fill:#edf1f5}[stroke="#20262b"]{stroke:#edf1f5}[fill="#21628b"]{fill:#88c9ee}[stroke="#21628b"]{stroke:#88c9ee}[fill="#aa441c"]{fill:#ffad87}[stroke="#aa441c"]{stroke:#ffad87}}</style>
+<rect x="61.00" y="10.00" width="21.00" height="14" fill="#dee8ef" stroke="#364853" stroke-width=".9"/>
+<text x="91.00" y="24.00" font-size="19" text-anchor="start" fill="#20262b">First to last byte</text>
+<rect x="276.00" y="10.00" width="21.00" height="14" fill="#86b4cb" stroke="#364853" stroke-width=".9"/>
+<text x="306.00" y="24.00" font-size="19" text-anchor="start" fill="#20262b">Last byte to book acceptance</text>
+<rect x="613.00" y="10.00" width="21.00" height="14" fill="#245678" stroke="#364853" stroke-width=".9"/>
+<text x="643.00" y="24.00" font-size="19" text-anchor="start" fill="#20262b">Book acceptance to BBO valid</text>
+<path d="M158.00 218.00L864.00 218.00" stroke="#20262b" stroke-width="1.3"/>
+<path d="M158.00 218.00L158.00 224.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="158.00" y="244.00" font-size="19" text-anchor="middle" fill="#20262b">0</text>
+<path d="M299.20 218.00L299.20 224.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="299.20" y="244.00" font-size="19" text-anchor="middle" fill="#20262b">100</text>
+<path d="M440.40 218.00L440.40 224.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="440.40" y="244.00" font-size="19" text-anchor="middle" fill="#20262b">200</text>
+<path d="M581.60 218.00L581.60 224.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="581.60" y="244.00" font-size="19" text-anchor="middle" fill="#20262b">300</text>
+<path d="M722.80 218.00L722.80 224.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="722.80" y="244.00" font-size="19" text-anchor="middle" fill="#20262b">400</text>
+<path d="M864.00 218.00L864.00 224.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="864.00" y="244.00" font-size="19" text-anchor="middle" fill="#20262b">500</text>
+<text x="511.00" y="273.00" font-size="21" text-anchor="middle" fill="#20262b">Mean latency (cycles)</text>
+<text x="143.00" y="84.00" font-size="21" text-anchor="end" fill="#20262b">Single Add</text>
+<rect x="158.00" y="60.00" width="139.79" height="34" fill="#dee8ef" stroke="#364853" stroke-width=".9"/>
+<text x="227.89" y="83.50" font-size="19" text-anchor="middle" fill="#101b21">99</text>
+<rect x="297.79" y="60.00" width="7.06" height="34" fill="#86b4cb" stroke="#364853" stroke-width=".9"/>
+<path d="M301.32 60.00L301.32 53.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="301.32" y="49.00" font-size="18" text-anchor="middle" fill="#20262b">5</text>
+<rect x="304.85" y="60.00" width="183.56" height="34" fill="#245678" stroke="#364853" stroke-width=".9"/>
+<text x="396.63" y="83.50" font-size="19" text-anchor="middle" fill="#ffffff">130</text>
+<text x="500.41" y="84.00" font-size="20" text-anchor="start" fill="#20262b" font-weight="bold">234.00</text>
+<text x="143.00" y="138.00" font-size="21" text-anchor="end" fill="#20262b">Distinct slots</text>
+<rect x="158.00" y="114.00" width="139.79" height="34" fill="#dee8ef" stroke="#364853" stroke-width=".9"/>
+<text x="227.89" y="137.50" font-size="19" text-anchor="middle" fill="#101b21">99</text>
+<rect x="297.79" y="114.00" width="219.79" height="34" fill="#86b4cb" stroke="#364853" stroke-width=".9"/>
+<text x="407.68" y="137.50" font-size="19" text-anchor="middle" fill="#101b21">155.66</text>
+<rect x="517.57" y="114.00" width="183.56" height="34" fill="#245678" stroke="#364853" stroke-width=".9"/>
+<text x="609.35" y="137.50" font-size="19" text-anchor="middle" fill="#ffffff">130</text>
+<text x="713.13" y="138.00" font-size="20" text-anchor="start" fill="#20262b" font-weight="bold">384.66</text>
+<text x="143.00" y="192.00" font-size="21" text-anchor="end" fill="#20262b">Shared slot 7</text>
+<rect x="158.00" y="168.00" width="139.79" height="34" fill="#dee8ef" stroke="#364853" stroke-width=".9"/>
+<text x="227.89" y="191.50" font-size="19" text-anchor="middle" fill="#101b21">99</text>
+<rect x="297.79" y="168.00" width="304.62" height="34" fill="#86b4cb" stroke="#364853" stroke-width=".9"/>
+<text x="450.10" y="191.50" font-size="19" text-anchor="middle" fill="#101b21">215.73</text>
+<rect x="602.40" y="168.00" width="228.04" height="34" fill="#245678" stroke="#364853" stroke-width=".9"/>
+<text x="716.42" y="191.50" font-size="19" text-anchor="middle" fill="#ffffff">161.5</text>
+<text x="842.44" y="192.00" font-size="20" text-anchor="start" fill="#20262b" font-weight="bold">476.23</text>
+<path d="M158.00 49.00L158.00 218.00" stroke="#20262b" stroke-width="1.3"/>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 532" width="940" height="532" role="img" aria-labelledby="title desc" font-family="Times New Roman, Liberation Serif, Times, serif">
+<title id="title">Order book critical path at 14 ns</title>
+<desc id="desc">Vivado 2023.1. Letters mark the last cell of each group. The site plot connects consecutive placements, not the physical routing tracks. The final net to CE contributes 3.032 ns.</desc>
+<style>@media (prefers-color-scheme:dark){[fill="#20262b"]{fill:#edf1f5}[stroke="#20262b"]{stroke:#edf1f5}[fill="#21628b"]{fill:#88c9ee}[stroke="#21628b"]{stroke:#88c9ee}[fill="#aa441c"]{fill:#ffad87}[stroke="#aa441c"]{stroke:#ffad87}}</style>
+<text x="228.00" y="26.00" font-size="22" text-anchor="middle" fill="#20262b">(a)  Signal path</text>
+<text x="707.00" y="26.00" font-size="22" text-anchor="middle" fill="#20262b">(b)  Slice locations</text>
+<text x="34.00" y="78.00" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">A</text>
+<text x="80.00" y="68.00" font-size="21" text-anchor="start" fill="#20262b">Launch flip-flop (FDCE)</text>
+<text x="80.00" y="91.00" font-size="17" text-anchor="start" fill="#20262b" font-family="Consolas, Liberation Mono, monospace">match_idx_reg[2] / C → Q</text>
+<text x="34.00" y="157.00" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">B</text>
+<text x="80.00" y="147.00" font-size="21" text-anchor="start" fill="#20262b">Share selection</text>
+<text x="80.00" y="170.00" font-size="17" text-anchor="start" fill="#20262b">MUXF7 → LUT6 → LUT6</text>
+<path d="M34.00 87.00L34.00 134.00" stroke="#21628b" stroke-width="1.6"/>
+<path d="M34.00 136.00l4.00 -10.00l-8.00 0.00z" fill="#21628b"/>
+<text x="34.00" y="236.00" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">C</text>
+<text x="80.00" y="226.00" font-size="21" text-anchor="start" fill="#20262b">Comparison</text>
+<text x="80.00" y="249.00" font-size="17" text-anchor="start" fill="#20262b">LUT4 → 3 × CARRY4</text>
+<path d="M34.00 166.00L34.00 213.00" stroke="#21628b" stroke-width="1.6"/>
+<path d="M34.00 215.00l4.00 -10.00l-8.00 0.00z" fill="#21628b"/>
+<text x="34.00" y="315.00" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">D</text>
+<text x="80.00" y="305.00" font-size="21" text-anchor="start" fill="#20262b">Next-state logic</text>
+<text x="80.00" y="328.00" font-size="17" text-anchor="start" fill="#20262b">LUT5 → LUT6 → LUT5 → MUXF7</text>
+<path d="M34.00 245.00L34.00 292.00" stroke="#21628b" stroke-width="1.6"/>
+<path d="M34.00 294.00l4.00 -10.00l-8.00 0.00z" fill="#21628b"/>
+<text x="34.00" y="394.00" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">E</text>
+<text x="80.00" y="384.00" font-size="21" text-anchor="start" fill="#20262b">Write-enable logic</text>
+<text x="80.00" y="407.00" font-size="17" text-anchor="start" fill="#20262b">LUT6 → LUT4 → LUT4</text>
+<path d="M34.00 324.00L34.00 371.00" stroke="#21628b" stroke-width="1.6"/>
+<path d="M34.00 373.00l4.00 -10.00l-8.00 0.00z" fill="#21628b"/>
+<text x="34.00" y="473.00" font-size="20" text-anchor="middle" fill="#aa441c" font-weight="bold">F</text>
+<text x="80.00" y="463.00" font-size="21" text-anchor="start" fill="#20262b">Capture flip-flop (FDRE)</text>
+<text x="80.00" y="486.00" font-size="17" text-anchor="start" fill="#20262b" font-family="Consolas, Liberation Mono, monospace">order_table_reg[37][price][17] / CE</text>
+<path d="M34.00 403.00L34.00 450.00" stroke="#aa441c" stroke-width="1.6"/>
+<path d="M34.00 452.00l4.00 -10.00l-8.00 0.00z" fill="#aa441c"/>
+<path d="M537.00 54.75L537.00 463.00" stroke="#20262b" stroke-width="1.3"/>
+<path d="M537.00 463.00L912.00 463.00" stroke="#20262b" stroke-width="1.3"/>
+<path d="M587.00 463.00L587.00 469.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="587.00" y="489.00" font-size="18" text-anchor="middle" fill="#20262b">20</text>
+<path d="M687.00 463.00L687.00 469.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="687.00" y="489.00" font-size="18" text-anchor="middle" fill="#20262b">40</text>
+<path d="M787.00 463.00L787.00 469.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="787.00" y="489.00" font-size="18" text-anchor="middle" fill="#20262b">60</text>
+<path d="M887.00 463.00L887.00 469.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="887.00" y="489.00" font-size="18" text-anchor="middle" fill="#20262b">80</text>
+<path d="M531.00 427.50L537.00 427.50" stroke="#20262b" stroke-width="1.3"/>
+<text x="525.00" y="433.50" font-size="18" text-anchor="end" fill="#20262b">20</text>
+<path d="M531.00 356.50L537.00 356.50" stroke="#20262b" stroke-width="1.3"/>
+<text x="525.00" y="362.50" font-size="18" text-anchor="end" fill="#20262b">40</text>
+<path d="M531.00 285.50L537.00 285.50" stroke="#20262b" stroke-width="1.3"/>
+<text x="525.00" y="291.50" font-size="18" text-anchor="end" fill="#20262b">60</text>
+<path d="M531.00 214.50L537.00 214.50" stroke="#20262b" stroke-width="1.3"/>
+<text x="525.00" y="220.50" font-size="18" text-anchor="end" fill="#20262b">80</text>
+<path d="M531.00 143.50L537.00 143.50" stroke="#20262b" stroke-width="1.3"/>
+<text x="525.00" y="149.50" font-size="18" text-anchor="end" fill="#20262b">100</text>
+<path d="M531.00 72.50L537.00 72.50" stroke="#20262b" stroke-width="1.3"/>
+<text x="525.00" y="78.50" font-size="18" text-anchor="end" fill="#20262b">120</text>
+<text x="724.00" y="519.00" font-size="20" text-anchor="middle" fill="#20262b">Slice X</text>
+<g transform="translate(478 259) rotate(-90)">
+<text x="0.00" y="0.00" font-size="20" text-anchor="middle" fill="#20262b">Slice Y</text>
+</g>
+<path d="M757.00 79.60L867.00 100.90" stroke="#21628b" stroke-width="2.2"/>
+<path d="M825.20 92.81l-9.96 -6.41l-1.67 8.64z" fill="#21628b"/>
+<path d="M867.00 100.90L792.00 108.00" stroke="#21628b" stroke-width="2.2"/>
+<path d="M820.50 105.30l11.37 3.34l-0.83 -8.76z" fill="#21628b"/>
+<path d="M792.00 108.00L757.00 139.95" stroke="#21628b" stroke-width="2.2"/>
+<path d="M770.30 127.81l11.09 -4.17l-5.93 -6.50z" fill="#21628b"/>
+<path d="M757.00 139.95L727.00 164.80" stroke="#21628b" stroke-width="2.2"/>
+<path d="M738.40 155.36l11.28 -3.63l-5.61 -6.78z" fill="#21628b"/>
+<path d="M727.00 164.80L727.00 164.80" stroke="#21628b" stroke-width="2.2"/>
+<path d="M727.00 164.80L727.00 161.25" stroke="#21628b" stroke-width="2.2"/>
+<path d="M727.00 161.25L727.00 157.70" stroke="#21628b" stroke-width="2.2"/>
+<path d="M727.00 157.70L712.00 203.85" stroke="#21628b" stroke-width="2.2"/>
+<path d="M717.70 186.31l7.58 -9.10l-8.37 -2.72z" fill="#21628b"/>
+<path d="M712.00 203.85L712.00 207.40" stroke="#21628b" stroke-width="2.2"/>
+<path d="M712.00 207.40L712.00 214.50" stroke="#21628b" stroke-width="2.2"/>
+<path d="M712.00 214.50L712.00 214.50" stroke="#21628b" stroke-width="2.2"/>
+<path d="M712.00 214.50L707.00 203.85" stroke="#21628b" stroke-width="2.2"/>
+<path d="M707.00 203.85L562.00 150.60" stroke="#21628b" stroke-width="2.2"/>
+<path d="M617.10 170.84l8.81 7.92l3.03 -8.26z" fill="#21628b"/>
+<path d="M562.00 150.60L557.00 154.15" stroke="#21628b" stroke-width="2.2"/>
+<path d="M557.00 154.15L797.00 431.05" stroke="#aa441c" stroke-width="2.2"/>
+<path d="M705.80 325.83l-3.88 -11.19l-6.65 5.76z" fill="#aa441c"/>
+<circle cx="757.00" cy="79.60" r="3.4" fill="#21628b"/>
+<circle cx="867.00" cy="100.90" r="3.4" fill="#21628b"/>
+<circle cx="792.00" cy="108.00" r="3.4" fill="#21628b"/>
+<circle cx="757.00" cy="139.95" r="3.4" fill="#21628b"/>
+<circle cx="727.00" cy="164.80" r="3.4" fill="#21628b"/>
+<circle cx="727.00" cy="164.80" r="3.4" fill="#21628b"/>
+<circle cx="727.00" cy="161.25" r="3.4" fill="#21628b"/>
+<circle cx="727.00" cy="157.70" r="3.4" fill="#21628b"/>
+<circle cx="712.00" cy="203.85" r="3.4" fill="#21628b"/>
+<circle cx="712.00" cy="207.40" r="3.4" fill="#21628b"/>
+<circle cx="712.00" cy="214.50" r="3.4" fill="#21628b"/>
+<circle cx="712.00" cy="214.50" r="3.4" fill="#21628b"/>
+<circle cx="707.00" cy="203.85" r="3.4" fill="#21628b"/>
+<circle cx="562.00" cy="150.60" r="3.4" fill="#21628b"/>
+<circle cx="557.00" cy="154.15" r="3.4" fill="#21628b"/>
+<circle cx="797.00" cy="431.05" r="3.4" fill="#21628b"/>
+<circle cx="757.00" cy="79.60" r="5" fill="#21628b"/>
+<text x="757.00" y="67.60" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">A</text>
+<circle cx="757.00" cy="139.95" r="5" fill="#21628b"/>
+<text x="775.00" y="149.95" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">B</text>
+<circle cx="727.00" cy="157.70" r="5" fill="#21628b"/>
+<text x="708.00" y="153.70" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">C</text>
+<circle cx="712.00" cy="214.50" r="5" fill="#21628b"/>
+<text x="730.00" y="226.50" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">D</text>
+<circle cx="557.00" cy="154.15" r="5" fill="#21628b"/>
+<text x="558.00" y="139.15" font-size="20" text-anchor="middle" fill="#21628b" font-weight="bold">E</text>
+<circle cx="797.00" cy="431.05" r="5" fill="#aa441c"/>
+<text x="814.00" y="439.05" font-size="20" text-anchor="middle" fill="#aa441c" font-weight="bold">F</text>
+<text x="741.00" y="315.00" font-size="18" text-anchor="start" fill="#aa441c">Final net</text>
+<text x="741.00" y="337.00" font-size="19" text-anchor="start" fill="#aa441c">3.032 ns</text>
+</svg>
