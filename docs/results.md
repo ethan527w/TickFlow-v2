@@ -1,5 +1,9 @@
 # TickFlow results
 
+[Hardware validation on AX7103B](hardware-validation.md) · One Add, 235 cycles from first byte to BBO transfer at 50 MHz.
+
+[Verification](#end-to-end-verification) · [Latency](#latency) · [Hash collisions](#hash-collisions) · [Throughput](#throughput) · [FPGA implementation](#fpga-implementation)
+
 ## End-to-end verification
 
 - **20,199/20,199 BBOs** matched the independent C++ model in Verilator 5.050.
@@ -32,23 +36,86 @@ make -C tb random SEED=42
 - **RTL simulation** · Verilator 5.050 · One Add per 100-byte frame · Output always ready.
 - **Workload** · One isolated Add, then two independent 64-order bursts. Each run starts empty.
 
-## Latency
-
-- A single Add took **234 cycles** from the first accepted byte to BBO availability.
-- With collisions, mean burst latency rose **91.58 cycles**. The book took 31.50 extra cycles and the interval from the last byte to book acceptance grew by 60.08 cycles.
+### Latency
 
 ![Mean latency split by stage for a single Add, distinct slots and a shared slot. Totals are 234, 384.66 and 476.23 cycles.](images/perf-latency.svg)
 
-## Hash collisions
+**Figure 1. Mean latency from first accepted byte to BBO availability.**
+The isolated Add took 234 cycles. The 64-Add bursts differed by 91.58 cycles
+per Add. Of that increase, 60.08 cycles (65.6%) accrued between the last byte
+and book acceptance, and 31.50 cycles (34.4%) accrued inside the book. Frame
+reception took 99 cycles in all three runs. Differences use unrounded means.
 
-- Each update scanned **128 slots**. With all references starting at slot 7, lookup grew from 1 to 64 probes.
+### Hash collisions
 
 ![Book latency stayed at 130 cycles with distinct slots and rose from 130 to 193 cycles with a shared starting slot.](images/perf-book.svg)
 
-## Throughput
+**Figure 2. Book acceptance to BBO availability by position in the burst.**
+Every Add required one update cycle, 128 scan cycles and one cycle per probe.
+Distinct starting slots required 64 probes in total. With all references
+starting at slot 7, probe count rose from 1 to 64 (2,080 total). Mean book
+latency rose from 130 to 161.5 cycles (32.5 lookup + 1 update + 128 scan).
+The final Add took 63 extra cycles.
 
-- BBO spacing rose from **132 to 164 cycles** on average. Throughput fell **19.51%**.
+### Throughput
 
-![Distinct starting slots delivered 7.576 BBOs per 1,000 cycles. A shared starting slot delivered 6.098.](images/perf-throughput.svg)
+![Each line marks one BBO transfer. Distinct slots delivered 7.576 BBOs per 1,000 cycles and slot 7 delivered 6.098.](images/perf-throughput.svg)
+
+**Figure 3. BBO transfers aligned at the first handshake.** Each tick marks
+one transfer. The 63 intervals between 64 transfers grew by 2,016 cycles in
+total, exactly the increase in probe count. The first Add took one probe in
+both runs. The mean output rate fell by **19.51%**.
+
+| Starting slots | First to last transfer (cycles) | Mean interval (cycles) | Projected BBO/s at 14 ns |
+| --- | ---: | ---: | ---: |
+| Distinct | 8,316 | 132 | 541,126 |
+| Shared slot 7 | 10,332 | 164 | 435,540 |
+
+The projections use `1e9 / (14 × mean interval in cycles)`. They exclude fill
+and drain and assume a continuously ready consumer. No board throughput was measured.
 
 [Measurement details](performance.md) · [Benchmark code](../tb/tb_tickflow_perf.cpp)
+
+## FPGA implementation
+
+Vivado 2023.1 targeted `xc7a100tfgg484-2` with `tickflow_top` as the top module. These are historical runs from December 18, 2026. Each row represents a separate implementation.
+
+| Clock period | Target | Setup WNS | Hold WHS | Failing setup endpoints |
+| ---: | ---: | ---: | ---: | ---: |
+| 10 ns | 100.00 MHz | −3.094 ns | +0.100 ns | 29,932 / 35,856 |
+| 14 ns | 71.43 MHz | +0.158 ns | +0.082 ns | 0 / 35,846 |
+
+### Critical setup path
+
+![The match index drives share selection, comparison, next-state and write-enable logic before reaching the price register's CE pin. The final net runs from SLICE_X14Y97 to SLICE_X62Y19.](images/perf-implementation.svg)
+
+**Figure 4. Worst setup path in the 14 ns implementation.** (a) The 14
+combinational levels are grouped by function inferred from the netlist and
+[order book RTL](../rtl/orderbook/order_book.sv). (b) Points show the reported
+SLICE sites. Letters mark the last site of each group. Straight segments
+show connectivity in path order. They do not trace physical routing tracks.
+Some cells share a site.
+
+| Data path component | Delay (ns) | Share |
+| --- | ---: | ---: |
+| Logic, including clock-to-Q | 2.733 | 19.92% |
+| Routing | 10.985 | 80.08% |
+| Total | 13.718 | 100.00% |
+
+- **Endpoints.** Both runs started at bit 2 of the order book's match index. In the 14 ns run, `match_idx[2]` drove 586 loads. The final net drove 96 loads and took 3.032 ns to reach the clock enable of price bit 17 in slot 37.
+- **Timing margin.** The enable arrived at 18.090 ns against a required time of 18.248 ns, leaving 0.158 ns. These timestamps include clock propagation. The 14 ns run establishes a passing target, not a maximum clock frequency.
+- **Scope.** All 23,684 routable nets were routed. Internal timing passed, but 12 inputs and 151 outputs lacked delay constraints. The [50 MHz board build](hardware-validation.md) uses a different top and pin constraints.
+
+### Resource use after placement
+
+| Resource | Used | Available | Utilization |
+| --- | ---: | ---: | ---: |
+| Slice LUTs | 9,915 | 63,400 | 15.64% |
+| Flip-flops | 18,132 | 126,800 | 14.30% |
+| Block RAM tiles | 0 | 135 | 0% |
+| DSPs | 0 | 240 | 0% |
+
+The 14 ns measurements come from the routed timing summary, route status
+and placed utilization reports. The [figure generator](../scripts/plot_perf.py)
+stores the ordered slice coordinates from the first max-delay path separately
+from the simulation CSV.

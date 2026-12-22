@@ -31,10 +31,11 @@ Use a BBO only on `m_tvalid && m_tready && book_valid`. Discard cached quotes as
 - `rtl/common/` contains the gearbox and skid buffer.
 - `rtl/parser/` contains the Ethernet/IPv4/UDP parser.
 - `rtl/itch/` contains the MoldUDP64 framer, ITCH decoder, integrated pipeline and stock filter.
-- `rtl/top/` contains the Ethernet-to-BBO top level.
+- `rtl/top/` contains the Ethernet-to-BBO core and the AX7103B board wrapper.
+- `rtl/board/` contains the reset synchronizer and single-frame replay source.
 - `rtl/orderbook/` contains the order book and BBO logic.
 - `tb/` contains the C++ testbenches, shared reference model and Makefile.
-- `docs/images/` contains the architecture diagram and simulation waveform.
+- `docs/images/` contains the architecture diagram, waveform and benchmark figures.
 
 ## Verification
 
@@ -54,6 +55,7 @@ The eight baseline targets and top-level simulations passed a fresh Verilator 5.
 | `top_params` | BBO snapshots with UDP port 45113 and stock locate 32769 | 10 |
 | `random` | Target events per seed across all seven ITCH types, plus final deletes | 10,000 |
 | `validity` | Seven sequence, BBO and book health cases plus 18 [malformed input and control scenarios](docs/requirement.md#malformed-input) | 25 |
+| `board` | Complete replays checked through the ILA ports after an interrupted frame, with a separate stalled source | 2 |
 
 The gearbox and parser each exercise their vectors in a single testbench run. Randomized inputs inside named cases count toward their parent case. For example, one decoder case processes 200 randomized ITCH messages and one integration case sends 100 randomized MoldUDP64 packets.
 
@@ -63,18 +65,35 @@ Requires Verilator, GNU Make and a C++17 compiler. Verilator reports one unused-
 
 ```bash
 make -C tb lint_top all top top_params random validity
+make -C tb board
 make -C tb random SEED=42
 ```
 
 ### Add order benchmark
 
-See the [benchmark results and charts](docs/results.md) for a quick overview.
+When 64 distinct order references all hashed to slot 7, mean latency rose by
+**91.58 cycles**. Nearly two thirds of that increase occurred before the
+book accepted the order.
+
+![Mean latency and collision penalty for single and burst Adds](docs/images/perf-latency.svg)
 
 Run `make -C tb perf` to measure latency and output spacing in RTL simulation.
 For two 64-order bursts, the mean BBO transfer interval rose from 132 cycles
 with distinct starting slots to 164 cycles with all references hashing to
 slot 7. The [performance report](docs/performance.md) gives the measurement
 boundaries, workload, per-event CSV location and limitations.
+
+### FPGA implementation
+
+On an Artix-7 XC7A100T-2, the core met a **14 ns** clock constraint after
+routing with **+0.158 ns** setup slack. The [implementation results](docs/results.md#fpga-implementation)
+cover the critical path, resource use and unconstrained external interfaces.
+
+On the AX7103B, one 100-byte Add reached the BBO output **235 cycles**
+after the first byte handshake (4.70 µs at 50 MHz). The ILA capture and
+RTL simulation agree on the transfer cycle and quote. The test used an
+on-chip source. See the [hardware validation report](docs/hardware-validation.md)
+and [capture procedure](docs/board.md).
 
 ### Integration waveform
 
@@ -84,7 +103,7 @@ The trace shows back-to-back ITCH messages. The highlighted intervals show downs
 
 ## Roadmap
 
-- Extend the Add benchmark to mixed order events and evaluate FPGA timing in Vivado.
+- Extend hardware replay to mixed order events and sequence gaps.
 - Evaluate feed recovery after a detected fault.
 - Add A/B feed arbitration and compare CAM-based and BRAM hash-table order lookup.
 - Explore strategy, risk, and order entry stages.

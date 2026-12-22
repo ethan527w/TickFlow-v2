@@ -5,13 +5,16 @@
 Run `make -C tb perf` from the repository root. The [benchmark](../tb/tb_tickflow_perf.cpp)
 simulates `tickflow_top` and writes one row per BBO to `tb/obj_perf/perf.csv`.
 The CSV is a build artifact and `make -C tb clean` removes it.
-Regenerate the figures from that CSV with `python3 scripts/plot_perf.py`
-(Python 3.9 or later, standard library only).
+Run `python3 scripts/plot_perf.py` (Python 3.9 or later, standard library only).
+Figures 1–3 use that CSV. Figure 4 uses the ordered cell locations from the
+[14 ns Vivado implementation](results.md#critical-setup-path) and stays fixed
+when the RTL simulation is rerun.
 
 ## Experiment
 
 The baseline uses Verilator 5.050 on Ubuntu with RTL from `de701f3`.
-All times are RTL simulation cycles. There is no assumed FPGA clock frequency.
+The simulation measures cycles. Only the projected BBO/s figures use a
+clock period, taken from the separate 14 ns implementation run.
 Each run starts from reset with an empty 128-slot book. The source continuously
 offers one byte per cycle and holds it when stalled. The sink is always ready.
 Each 100-byte frame contains one Add for 100 shares at price 10000 on the buy
