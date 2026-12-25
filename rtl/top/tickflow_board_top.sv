@@ -1,8 +1,9 @@
 `timescale 1ns / 1ps
 
-// AX7103B single-Add bring-up. Only the clock pair and reset leave the FPGA.
+// AX7103B. The ROM contents select the replay scenario at build time.
 module tickflow_board_top #(
-    parameter int unsigned QUIET_BITS = 19
+    parameter int unsigned QUIET_BITS = 19,
+    parameter bit USE_REPLAY = 1'b1
 ) (
     input logic sys_clk_p,
     input logic sys_clk_n,
@@ -32,16 +33,19 @@ module tickflow_board_top #(
       .rst_n      (core_rst_n)
   );
 
-  packet_generator #(.QUIET_BITS(QUIET_BITS)) u_packet (
-      .clk       (clk_50m),
-      .rst_n     (core_rst_n),
-      .m_tdata   (rx_data),
-      .m_tvalid  (rx_valid),
-      .m_tready  (rx_ready),
-      .m_tlast   (rx_last),
-      .first_fire(first_fire),
-      .sent      (sent)
-  );
+  if (USE_REPLAY) begin : g_replay
+    packet_replay #(.QUIET_BITS(QUIET_BITS)) u_packet (
+        .clk(clk_50m), .rst_n(core_rst_n),
+        .m_tdata(rx_data), .m_tvalid(rx_valid), .m_tready(rx_ready),
+        .m_tlast(rx_last), .first_fire(first_fire), .sent(sent)
+    );
+  end else begin : g_single
+    packet_generator #(.QUIET_BITS(QUIET_BITS)) u_packet (
+        .clk(clk_50m), .rst_n(core_rst_n),
+        .m_tdata(rx_data), .m_tvalid(rx_valid), .m_tready(rx_ready),
+        .m_tlast(rx_last), .first_fire(first_fire), .sent(sent)
+    );
+  end
 
   tickflow_top #(
       .TARGET_PORT(16'd12345),

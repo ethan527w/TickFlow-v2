@@ -163,7 +163,7 @@ validity: $(TOP_RTL) tb_tickflow_validity.cpp $(TOP_HEADERS)
 	./obj_validity/sim_validity
 
 BOARD_RTL := ../rtl/top/tickflow_board_top.sv ../rtl/board/reset_synchronizer.sv \
-             ../rtl/board/packet_generator.sv
+             ../rtl/board/packet_generator.sv ../rtl/board/packet_replay.sv
 
 board: $(TOP_RTL) $(BOARD_RTL) board_sim.sv tb_board.cpp $(TOP_HEADERS)
 	$(VERILATOR) $(VFLAGS) $(TOP_CHECKS) --top-module board_sim --Mdir obj_board \

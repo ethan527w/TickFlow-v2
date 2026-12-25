@@ -1,11 +1,14 @@
 # Source in an open xc7a100tfgg484-2 project. No runs or hardware programming.
-# Works from the repository or next to the three staged board RTL files.
-proc tickflow_setup {dir} {
+# Default to the original single-frame build. create_replay.tcl selects a ROM.
+proc tickflow_setup {dir profile} {
+    if {$profile ni {single normal gap}} { error "Unknown replay profile $profile" }
+    set depth [expr {$profile eq "single" ? 1024 : 4096}]
     if {[get_property PART [current_project]] ne "xc7a100tfgg484-2"} {
         error "Expected AX7103B (xc7a100tfgg484-2)"
     }
     set repo [file dirname $dir]
     if {[file exists $dir/tickflow_board_top.sv]} {
+        if {$profile ne "single"} { error "Replay needs the repository layout" }
         set files [list $dir/tickflow_board_top.sv $dir/reset_synchronizer.sv $dir/packet_generator.sv]
     } else {
         set files [glob $repo/rtl/*/*.sv]
@@ -17,6 +20,19 @@ proc tickflow_setup {dir} {
     }
     if {![llength [get_files -quiet */tickflow_top.sv]]} {
         error "Missing TickFlow core sources"
+    }
+    if {$profile ne "single"} {
+        foreach name {packets.mem lengths.mem} {
+            set mem [file normalize $repo/vectors/ax7103b/$profile/$name]
+            if {![file isfile $mem]} { error "Missing $mem. Run scripts/build_replay.py" }
+            set existing [get_files -quiet */$name]
+            if {![llength $existing]} {
+                add_files -fileset sources_1 -norecurse [list $mem]
+            } elseif {[llength $existing] != 1 || [file normalize [lindex $existing 0]] ne $mem} {
+                error "Conflicting $name. Use a separate project for $profile"
+            }
+            set_property file_type {Memory Initialization Files} [get_files */$name]
+        }
     }
     # Reuse the board constraints already entered in the user's project.
     if {[llength [get_files -quiet */tickflow_timing.xdc]]} {
@@ -48,7 +64,7 @@ proc tickflow_setup {dir} {
     if {![llength [get_ips -quiet ila_bbo]]} {
         create_ip -name ila -vendor xilinx.com -library ip -module_name ila_bbo
         set_property CONFIG.C_NUM_OF_PROBES [llength $widths] [get_ips ila_bbo]
-        set params [list CONFIG.C_DATA_DEPTH 1024 CONFIG.C_INPUT_PIPE_STAGES 0]
+        set params [list CONFIG.C_DATA_DEPTH $depth CONFIG.C_INPUT_PIPE_STAGES 0]
         set i 0
         foreach width $widths {
             lappend params CONFIG.C_PROBE${i}_WIDTH $width
@@ -58,7 +74,7 @@ proc tickflow_setup {dir} {
     }
     set ila [get_ips ila_bbo]
     if {[get_property CONFIG.C_NUM_OF_PROBES $ila] != [llength $widths] ||
-        [get_property CONFIG.C_DATA_DEPTH $ila] != 1024 ||
+        [get_property CONFIG.C_DATA_DEPTH $ila] != $depth ||
         [get_property CONFIG.C_INPUT_PIPE_STAGES $ila] != 0} {
         error "ila_bbo configuration mismatch"
     }
@@ -71,7 +87,15 @@ proc tickflow_setup {dir} {
     }
     generate_target all [get_ips {clk_wiz_0 ila_bbo}]
     set_property top tickflow_board_top [get_filesets sources_1]
+    if {[llength [get_files -quiet */packet_replay.sv]]} {
+        set fs [get_filesets sources_1]
+        set other [lsearch -all -inline -not -glob [get_property generic $fs] USE_REPLAY=*]
+        lappend other USE_REPLAY=[expr {$profile ne "single"}]
+        set_property generic $other $fs
+    }
     update_compile_order -fileset sources_1
-    puts "TickFlow AX7103B configured. Check the hierarchy before synthesis."
+    puts "TickFlow AX7103B configured: $profile, ILA depth $depth. Check hierarchy before synthesis."
 }
-tickflow_setup [file dirname [file normalize [info script]]]
+if {![info exists tickflow_profile]} { set tickflow_profile single }
+tickflow_setup [file dirname [file normalize [info script]]] $tickflow_profile
+unset tickflow_profile

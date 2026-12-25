@@ -1,3 +1,6 @@
+`timescale 1ns / 1ps
+
+// Consecutive frames, with one LOAD cycle between frames.
 module packet_replay #(
     parameter int unsigned QUIET_BITS  = 19,
     parameter int unsigned NUM_PACKETS = 9,
@@ -20,7 +23,7 @@ module packet_replay #(
 
   // Packet ROM
   logic [ 7:0] packet_rom[  0:ROM_DEPTH-1];
-  //Length ROM
+  // Lengths count complete input frames in bytes.
   logic [15:0] length_rom[0:NUM_PACKETS-1];
 
   initial begin
@@ -29,8 +32,10 @@ module packet_replay #(
   end
 
   logic [QUIET_BITS-1:0] quiet_count;
-  logic [$clog2(ROM_DEPTH)-1:0] rom_addr;
-  logic [$clog2(NUM_PACKETS)-1:0] packet_idx;
+  localparam int ADDR_W = ROM_DEPTH > 1 ? $clog2(ROM_DEPTH) : 1;
+  localparam int IDX_W = NUM_PACKETS > 1 ? $clog2(NUM_PACKETS) : 1;
+  logic [ADDR_W-1:0] rom_addr;
+  logic [IDX_W-1:0] packet_idx;
   logic [15:0] byte_idx;
   logic [15:0] packet_len;
   logic fire;
@@ -54,6 +59,13 @@ module packet_replay #(
   assign first_fire = fire && (packet_idx == 0) && (byte_idx == 0);
   assign sent = (curr_state == DONE);
 
+  // ROM outputs are only consumed in SEND. Keep asynchronous reset off the
+  // synchronous read ports. The first LOAD also overwrites any stale data.
+  always_ff @(posedge clk) begin
+    if (rom_en) m_tdata <= packet_rom[rom_addr];
+    if (curr_state == LOAD) packet_len <= length_rom[packet_idx];
+  end
+
   always_ff @(posedge clk or negedge rst_n) begin : counter_and_pointer
     if (!rst_n) begin
       quiet_count <= '0;
@@ -62,11 +74,7 @@ module packet_replay #(
       byte_idx <= '0;
     end else begin
       if (curr_state == IDLE && !(&quiet_count)) quiet_count <= quiet_count + 1'b1;
-      if (rom_en) begin
-        m_tdata  <= packet_rom[rom_addr];
-        rom_addr <= rom_addr + 1'b1;
-      end
-      if (curr_state == LOAD) packet_len <= length_rom[packet_idx];
+      if (rom_en) rom_addr <= rom_addr + 1'b1;
 
       if (fire) begin
         if (m_tlast) begin

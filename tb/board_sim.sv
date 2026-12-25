@@ -26,7 +26,7 @@ module ila_bbo (
 endmodule
 /* verilator lint_on DECLFILENAME */
 
-module board_sim (
+module board_sim #(parameter int unsigned REPLAY = 0) (
     input  logic clk, rst_n, locked, ready,
     output logic reset_done, first_fire, valid, rx_ready, last, sent,
     output logic [7:0] data,
@@ -40,7 +40,7 @@ module board_sim (
     output logic tx_valid, tx_first, tx_last, tx_sent,
     output logic [7:0] tx_data
 );
-  tickflow_board_top #(.QUIET_BITS(3)) board (
+  tickflow_board_top #(.QUIET_BITS(3), .USE_REPLAY(REPLAY != 0)) board (
       .sys_clk_p(clk), .sys_clk_n(clk ^ locked), .rst_n(rst_n)
   );
 
@@ -64,9 +64,16 @@ module board_sim (
   assign reset_done = board.u_ila.probe15;
   assign sent       = board.u_ila.probe16;
 
-  // The single frame normally does not see stalls. Exercise them separately.
-  packet_generator #(.QUIET_BITS(3)) tx (
-      .clk(clk), .rst_n(reset_done), .m_tready(ready), .m_tdata(tx_data),
-      .m_tvalid(tx_valid), .m_tlast(tx_last), .first_fire(tx_first), .sent(tx_sent)
-  );
+  // An independent copy lets the test hold TLAST even if the core is ready.
+  if (REPLAY != 0) begin : g_replay
+    packet_replay #(.QUIET_BITS(3)) tx (
+        .clk(clk), .rst_n(reset_done), .m_tready(ready), .m_tdata(tx_data),
+        .m_tvalid(tx_valid), .m_tlast(tx_last), .first_fire(tx_first), .sent(tx_sent)
+    );
+  end else begin : g_single
+    packet_generator #(.QUIET_BITS(3)) tx (
+        .clk(clk), .rst_n(reset_done), .m_tready(ready), .m_tdata(tx_data),
+        .m_tvalid(tx_valid), .m_tlast(tx_last), .first_fire(tx_first), .sent(tx_sent)
+    );
+  end
 endmodule
