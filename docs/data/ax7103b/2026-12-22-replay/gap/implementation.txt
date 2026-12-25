@@ -1,0 +1,239 @@
+AX7103B / gap / selected Vivado report lines, original file digests
+
+synth_1/runme.log
+SHA256 3efbd0ed4f25d07e9c0bc1e7ae5bc185002c33cac256f5c5d3740416e75aa08b
+|packet_replay | m_tdata_reg | 1024x8        | Block RAM      |
+INFO: [Synth 8-7052] The timing for the instance g_replay.u_packet/m_tdata_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+
+impl_1/tickflow_board_top_timing_summary_routed.rpt
+SHA256 8282f489cb647d243f3ea2b51ffed505df69c58b476ed4bfb39189549ead97ee
+| Tool Version : Vivado v.2023.1 (win64) Build 3865809 Sun May  7 15:05:29 MDT 2023
+| Date         : Tue Dec 22 11:20:21 2026
+| Design       : tickflow_board_top
+| Device       : 7a100t-fgg484
+| Design State : Routed
+ There are 0 pins that are not constrained for maximum delay.
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+ There is 1 input port with no input delay specified. (HIGH)
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------
+      1.647        0.000                      0                44039        0.033        0.000                      0                44023        1.100        0.000                       0                 21954
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock                                                                                       Waveform(ns)         Period(ns)      Frequency(MHz)
+-----                                                                                       ------------         ----------      --------------
+dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_inst/SERIES7_BSCAN.bscan_inst/TCK  {0.000 16.500}       33.000          30.303
+sys_clk_p                                                                                   {0.000 2.500}        5.000           200.000
+  clk_out1_clk_wiz_0                                                                        {0.000 10.000}       20.000          50.000
+  clkfbout_clk_wiz_0                                                                        {0.000 2.500}        5.000           200.000
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock                                                                                           WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+-----                                                                                           -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------
+dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_inst/SERIES7_BSCAN.bscan_inst/TCK       26.694        0.000                      0                  928        0.118        0.000                      0                  928       15.370        0.000                       0                   483
+sys_clk_p                                                                                                                                                                                                                                     1.100        0.000                       0                     1
+  clk_out1_clk_wiz_0                                                                              1.647        0.000                      0                41348        0.033        0.000                      0                41348        8.870        0.000                       0                 21467
+  clkfbout_clk_wiz_0                                                                                                                                                                                                                          3.408        0.000                       0                     3
+
+
+------------------------------------------------------------------------------------------------
+
+Slack (MET) :             1.647ns  (required time - arrival time)
+  Source:                 u_core/u_order_book/match_idx_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            u_core/u_order_book/order_table_reg[55][order_ref][28]/CE
+                            (rising edge-triggered cell FDRE clocked by clk_out1_clk_wiz_0  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Path Group:             clk_out1_clk_wiz_0
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            20.000ns  (clk_out1_clk_wiz_0 rise@20.000ns - clk_out1_clk_wiz_0 rise@0.000ns)
+  Data Path Delay:        18.016ns  (logic 3.943ns (21.886%)  route 14.073ns (78.114%))
+  Logic Levels:           19  (CARRY4=4 LUT3=2 LUT4=2 LUT5=4 LUT6=4 MUXF7=2 MUXF8=1)
+  Clock Path Skew:        0.068ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.383ns = ( 18.617 - 20.000 )
+    Source Clock Delay      (SCD):    -1.146ns
+    Clock Pessimism Removal (CPR):    0.306ns
+  Clock Uncertainty:      0.074ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.129ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0 rise edge)
+                                                      0.000     0.000 r
+    R4                                                0.000     0.000 r  sys_clk_p (IN)
+                         net (fo=0)                   0.000     0.000    u_clock/inst/clk_in1_p
+    R4                   IBUFDS (Prop_ibufds_I_O)     0.851     0.851 r  u_clock/inst/clkin1_ibufgds/O
+                         net (fo=1, routed)           1.065     1.916    u_clock/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -5.972    -4.056 r  u_clock/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           1.449    -2.608    u_clock/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.081    -2.527 r  u_clock/inst/clkout1_buf/O
+                         net (fo=21465, routed)       1.381    -1.146    u_core/u_order_book/clk
+    SLICE_X15Y84         FDCE                                         r  u_core/u_order_book/match_idx_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X15Y84         FDCE (Prop_fdce_C_Q)         0.379    -0.767 r  u_core/u_order_book/match_idx_reg[2]/Q
+                         net (fo=583, routed)         2.162     1.395    u_core/u_order_book/match_idx[2]
+    SLICE_X63Y54         MUXF7 (Prop_muxf7_S_O)       0.227     1.622 r  u_core/u_order_book/order_table_reg[32][shares][3]_i_74/O
+                         net (fo=1, routed)           0.000     1.622    u_core/u_order_book/order_table_reg[32][shares][3]_i_74_n_0
+    SLICE_X63Y54         MUXF8 (Prop_muxf8_I1_O)      0.079     1.701 r  u_core/u_order_book/order_table_reg[32][shares][3]_i_32/O
+                         net (fo=1, routed)           0.754     2.455    u_core/u_order_book/order_table_reg[32][shares][3]_i_32_n_0
+    SLICE_X58Y58         LUT6 (Prop_lut6_I1_O)        0.264     2.719 r  u_core/u_order_book/order_table[32][shares][3]_i_13/O
+                         net (fo=2, routed)           1.442     4.161    u_core/u_order_book/order_table[32][shares][3]_i_13_n_0
+    SLICE_X49Y70         LUT3 (Prop_lut3_I0_O)        0.119     4.280 r  u_core/u_order_book/order_table[32][shares][3]_i_20/O
+                         net (fo=4, routed)           0.626     4.906    u_core/u_order_book/order_table__1[2]
+    SLICE_X46Y73         LUT4 (Prop_lut4_I0_O)        0.267     5.173 r  u_core/u_order_book/FSM_sequential_curr_state[1]_i_57/O
+                         net (fo=1, routed)           0.000     5.173    u_core/u_order_book/FSM_sequential_curr_state[1]_i_57_n_0
+    SLICE_X46Y73         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.444     5.617 r  u_core/u_order_book/FSM_sequential_curr_state_reg[1]_i_42/CO[3]
+                         net (fo=1, routed)           0.000     5.617    u_core/u_order_book/FSM_sequential_curr_state_reg[1]_i_42_n_0
+    SLICE_X46Y74         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.100     5.717 r  u_core/u_order_book/FSM_sequential_curr_state_reg[1]_i_33/CO[3]
+                         net (fo=1, routed)           0.008     5.725    u_core/u_order_book/FSM_sequential_curr_state_reg[1]_i_33_n_0
+    SLICE_X46Y75         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.100     5.825 r  u_core/u_order_book/FSM_sequential_curr_state_reg[1]_i_24/CO[3]
+                         net (fo=1, routed)           0.000     5.825    u_core/u_order_book/FSM_sequential_curr_state_reg[1]_i_24_n_0
+    SLICE_X46Y76         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.100     5.925 r  u_core/u_order_book/FSM_sequential_curr_state_reg[1]_i_22/CO[3]
+                         net (fo=3, routed)           1.382     7.307    u_core/u_order_book/next_state1534_in
+    SLICE_X45Y99         LUT5 (Prop_lut5_I0_O)        0.126     7.433 r  u_core/u_order_book/bbo_scan_idx[6]_i_20/O
+                         net (fo=2, routed)           0.361     7.794    u_core/u_order_book/bbo_scan_idx[6]_i_20_n_0
+    SLICE_X45Y99         LUT6 (Prop_lut6_I5_O)        0.267     8.061 r  u_core/u_order_book/m_status_stable_i_8/O
+                         net (fo=1, routed)           0.435     8.497    u_core/u_order_book/m_status_stable_i_8_n_0
+    SLICE_X43Y101        LUT5 (Prop_lut5_I1_O)        0.105     8.602 r  u_core/u_order_book/m_status_stable_i_5/O
+                         net (fo=1, routed)           0.000     8.602    u_core/u_order_book/m_status_stable_i_5_n_0
+    SLICE_X43Y101        MUXF7 (Prop_muxf7_I0_O)      0.199     8.801 r  u_core/u_order_book/m_status_stable_reg_i_2/O
+                         net (fo=7, routed)           0.507     9.308    u_core/u_order_book/m_status_stable_reg_i_2_n_0
+    SLICE_X46Y99         LUT6 (Prop_lut6_I3_O)        0.250     9.558 r  u_core/u_order_book/order_table[4][price][31]_i_3/O
+                         net (fo=515, routed)         0.847    10.405    u_core/u_order_book/p_529_out
+    SLICE_X44Y98         LUT4 (Prop_lut4_I1_O)        0.125    10.530 r  u_core/u_order_book/slot_states[0][1]_i_7/O
+                         net (fo=11, routed)          0.708    11.238    u_core/u_order_book/slot_states[0][1]_i_7_n_0
+    SLICE_X47Y86         LUT6 (Prop_lut6_I0_O)        0.275    11.513 r  u_core/u_order_book/order_table[0][price][31]_i_5/O
+                         net (fo=7, routed)           0.639    12.152    u_core/u_order_book/order_table[0][price][31]_i_5_n_0
+    SLICE_X45Y89         LUT3 (Prop_lut3_I2_O)        0.105    12.257 r  u_core/u_order_book/order_table[0][price][31]_i_2/O
+                         net (fo=44, routed)          0.573    12.831    u_core/u_order_book/order_table[0][price][31]_i_2_n_0
+    SLICE_X42Y89         LUT5 (Prop_lut5_I1_O)        0.125    12.956 r  u_core/u_order_book/order_table[53][price][31]_i_2/O
+                         net (fo=8, routed)           0.837    13.793    u_core/u_order_book/order_table[53][price][31]_i_2_n_0
+    SLICE_X38Y92         LUT5 (Prop_lut5_I0_O)        0.287    14.080 r  u_core/u_order_book/order_table[55][price][31]_i_1/O
+                         net (fo=96, routed)          2.790    16.870    u_core/u_order_book/order_table[55][price][31]_i_1_n_0
+    SLICE_X79Y160        FDRE                                         r  u_core/u_order_book/order_table_reg[55][order_ref][28]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0 rise edge)
+                                                     20.000    20.000 r
+    R4                                                0.000    20.000 r  sys_clk_p (IN)
+                         net (fo=0)                   0.000    20.000    u_clock/inst/clk_in1_p
+    R4                   IBUFDS (Prop_ibufds_I_O)     0.813    20.813 r  u_clock/inst/clkin1_ibufgds/O
+                         net (fo=1, routed)           1.004    21.817    u_clock/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y1      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -6.107    15.709 r  u_clock/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           1.381    17.091    u_clock/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.077    17.168 r  u_clock/inst/clkout1_buf/O
+                         net (fo=21465, routed)       1.449    18.617    u_core/u_order_book/clk
+    SLICE_X79Y160        FDRE                                         r  u_core/u_order_book/order_table_reg[55][order_ref][28]/C
+                         clock pessimism              0.306    18.922
+                         clock uncertainty           -0.074    18.848
+    SLICE_X79Y160        FDRE (Setup_fdre_C_CE)      -0.331    18.517    u_core/u_order_book/order_table_reg[55][order_ref][28]
+  -------------------------------------------------------------------
+                         required time                         18.517
+                         arrival time                         -16.870
+  -------------------------------------------------------------------
+                         slack                                  1.647
+
+
+
+impl_1/tickflow_board_top_route_status.rpt
+SHA256 f3acddbea0a6fe79e0eaf2d3bd4eb34de73cad1bc0651f2f1d12b9165844a3a8
+Design Route Status
+                                               :      # nets :
+   ------------------------------------------- : ----------- :
+   # of logical nets.......................... :       39603 :
+       # of nets not needing routing.......... :       11993 :
+           # of internally routed nets........ :       11952 :
+           # of nets with no loads............ :          41 :
+       # of routable nets..................... :       27610 :
+           # of fully routed nets............. :       27610 :
+       # of nets with routing errors.......... :           0 :
+   ------------------------------------------- : ----------- :
+
+
+
+impl_1/tickflow_board_top_utilization_placed.rpt
+SHA256 b172a50cbaa73d6d6d1d5a11f6d42653a55bb68229f7da8fd36fce9cdc1c7699
+| Date         : Tue Dec 22 11:17:54 2026
+| Design       : tickflow_board_top
+| Device       : xc7a100tfgg484-2
+| Design State : Fully Placed
+| Slice LUTs                 | 11699 |     0 |          0 |     63400 | 18.45 |
+| Slice Registers            | 21332 |     0 |          0 |    126800 | 16.82 |
+|   Register as Flip Flop    | 21332 |     0 |          0 |    126800 | 16.82 |
+| Slice Registers                            | 21332 |     0 |          0 |    126800 | 16.82 |
+| Block RAM Tile    |   19 |     0 |          0 |       135 | 14.07 |
+|   RAMB36/FIFO*    |   18 |     0 |          0 |       135 | 13.33 |
+|   RAMB18          |    2 |     0 |          0 |       270 |  0.74 |
+| Site Type | Used | Fixed | Prohibited | Available | Util% |
+| DSPs      |    0 |     0 |          0 |       240 |  0.00 |
+| Bonded IOB                  |    3 |     3 |          0 |       285 |  1.05 |
+| BUFGCTRL   |    3 |     0 |          0 |        32 |  9.38 |
+| MMCME2_ADV |    1 |     0 |          0 |         6 | 16.67 |
+| MMCME2_ADV |     1 |               Clock |
+
+impl_1/tickflow_board_top_drc_routed.rpt
+SHA256 900bcc8682ded67e3c25593680236a83f2131ef0c2269ffe7744b864955b0043
+Violations found: 25
++-----------+----------+----------------------------+------------+
+| Rule      | Severity | Description                | Violations |
++-----------+----------+----------------------------+------------+
+| CHECK-3   | Warning  | Report rule limit reached  | 1          |
+| PDCN-1569 | Warning  | LUT equation term check    | 3          |
+| REQP-1840 | Warning  | RAMB18 async control check | 20         |
+| RTSTAT-10 | Warning  | No routable loads          | 1          |
++-----------+----------+----------------------------+------------+
+
+
+CHECK-3#1 Warning
+Report rule limit reached
+REQP-1840 rule limit reached: 20 violations have been found.
+Related violations: <none>
+
+
+REQP-1840#1 Warning
+RAMB18 async control check
+The RAMB18E1 g_replay.u_packet/m_tdata_reg has an input control pin g_replay.u_packet/m_tdata_reg/ADDRARDADDR[10] (net: g_replay.u_packet/rom_addr[6]) which is driven by a register (g_replay.u_packet/rom_addr_reg_rep_rep[6]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+
+
+impl_1/tickflow_board_top_methodology_drc_routed.rpt
+SHA256 23932006abb352922cd2a9b549a1d6f751895cb05b3ea3c227a4fa52d19408c4
+Violations found: 15
++----------+----------+-------------------------------------------------+------------+
+| Rule     | Severity | Description                                     | Violations |
++----------+----------+-------------------------------------------------+------------+
+| LUTAR-1  | Warning  | LUT drives async reset alert                    | 5          |
+| PDRC-190 | Warning  | Suboptimally placed synchronized register chain | 10         |
++----------+----------+-------------------------------------------------+------------+
+
+
+LUTAR-1#5 Warning
+LUT drives async reset alert
+LUT cell u_reset_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_reset/release_pipe_reg[0]/CLR, u_reset/release_pipe_reg[1]/CLR
+u_reset/release_pipe_reg[2]/CLR. The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
