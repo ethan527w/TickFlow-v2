@@ -32,7 +32,8 @@ Use a BBO only on `m_tvalid && m_tready && book_valid`. Discard cached quotes as
 - `rtl/parser/` contains the Ethernet/IPv4/UDP parser.
 - `rtl/itch/` contains the MoldUDP64 framer, ITCH decoder, integrated pipeline and stock filter.
 - `rtl/top/` contains the Ethernet-to-BBO core and the AX7103B board wrapper.
-- `rtl/board/` contains the reset synchronizer and single-frame replay source.
+- `rtl/board/` contains the reset synchronizer, single-Add source and multi-frame replay controller.
+- `vectors/ax7103b/` contains the byte and length ROMs for the normal and gap builds.
 - `rtl/orderbook/` contains the order book and BBO logic.
 - `tb/` contains the C++ testbenches, shared reference model and Makefile.
 - `docs/images/` contains the architecture diagram, waveform and benchmark figures.
@@ -56,6 +57,7 @@ The eight baseline targets and top-level simulations passed a fresh Verilator 5.
 | `random` | Target events per seed across all seven ITCH types, plus final deletes | 10,000 |
 | `validity` | Seven sequence, BBO and book health cases plus 18 [malformed input and control scenarios](docs/requirement.md#malformed-input) | 25 |
 | `board` | Complete replays checked through the ILA ports after an interrupted frame, with a separate stalled source | 2 |
+| `replay` | Nine-frame profiles checked against the C++ model, including loss of lock, final-byte stalls and sticky invalidation | 2 |
 
 The gearbox and parser each exercise their vectors in a single testbench run. Randomized inputs inside named cases count toward their parent case. For example, one decoder case processes 200 randomized ITCH messages and one integration case sends 100 randomized MoldUDP64 packets.
 
@@ -66,6 +68,7 @@ Requires Verilator, GNU Make and a C++17 compiler. Verilator reports one unused-
 ```bash
 make -C tb lint_top all top top_params random validity
 make -C tb board
+make -C tb replay  # also requires Python 3.9+
 make -C tb random SEED=42
 ```
 
@@ -95,6 +98,15 @@ RTL simulation agree on the transfer cycle and quote. The test used an
 on-chip source. See the [hardware validation report](docs/hardware-validation.md)
 and [capture procedure](docs/board.md).
 
+In the [nine-frame hardware experiment](docs/replay-validation.md), the FPGA
+transferred nine BBOs in the normal run. When the stream skipped sequence 8,
+the book lost validity at sample 953 and no further quote transferred.
+Both traces matched simulation from trigger to the end of the capture.
+
+![Hardware comparison of BBO transfers and book validity when sequence 8 is missing](docs/images/replay-gap.svg)
+
+[Replay setup and capture procedure](docs/replay.md)
+
 ### Integration waveform
 
 ![ITCH pipeline simulation with downstream AXI4-Stream stalls highlighted](docs/images/itch-pipeline-backpressure.png)
@@ -103,7 +115,8 @@ The trace shows back-to-back ITCH messages. The highlighted intervals show downs
 
 ## Roadmap
 
-- Extend hardware replay to mixed order events and sequence gaps.
+- Review asynchronous reset paths into the replay RAM and validate reset during traffic.
+- Integrate the Ethernet receive path and measure packet delivery from a host.
 - Evaluate feed recovery after a detected fault.
 - Add A/B feed arbitration and compare CAM-based and BRAM hash-table order lookup.
 - Explore strategy, risk, and order entry stages.

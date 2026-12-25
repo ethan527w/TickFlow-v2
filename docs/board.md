@@ -1,5 +1,8 @@
 # AX7103B single-frame test
 
+For the second board session, use the [nine-frame replay projects](replay.md).
+This page covers the original single-Add configuration (`USE_REPLAY=0`).
+
 The [hardware validation report](hardware-validation.md) compares this procedure
 with the archived ILA capture and the routed timing report.
 

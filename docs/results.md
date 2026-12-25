@@ -1,5 +1,7 @@
 # TickFlow results
 
+[Nine-frame replay and sequence gap](replay-validation.md) · Nine BBOs with consecutive sequence numbers, five before invalidation with sequence 8 missing.
+
 [Hardware validation on AX7103B](hardware-validation.md) · One Add, 235 cycles from first byte to BBO transfer at 50 MHz.
 
 [Verification](#end-to-end-verification) · [Latency](#latency) · [Hash collisions](#hash-collisions) · [Throughput](#throughput) · [FPGA implementation](#fpga-implementation)
