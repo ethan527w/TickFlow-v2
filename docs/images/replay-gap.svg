@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 348" width="940" height="348" role="img" aria-labelledby="title desc" font-family="Times New Roman, Liberation Serif, Times, serif">
+<title id="title">Output stops on the first sequence mismatch</title>
+<desc id="desc">The gap trace loses validity at 953. The normal run transfers the replacement at 1025. The gap run retains raw bid fields but transfers nothing.</desc>
+<style>@media (prefers-color-scheme:dark){[fill="#20262b"]{fill:#edf1f5}[stroke="#20262b"]{stroke:#edf1f5}[fill="#21628b"]{fill:#88c9ee}[stroke="#21628b"]{stroke:#88c9ee}[fill="#aa441c"]{fill:#ffad87}[stroke="#aa441c"]{stroke:#ffad87}}</style>
+<text x="282.38" y="20.00" font-size="17" text-anchor="middle" fill="#20262b" font-weight="bold">Cancel</text>
+<path d="M282.38 30.00L282.38 251.00" stroke="#A2B2BD" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="476.44" y="20.00" font-size="17" text-anchor="middle" fill="#C44915" font-weight="bold">Seq. 9</text>
+<path d="M476.44 30.00L476.44 251.00" stroke="#A2B2BD" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="701.80" y="20.00" font-size="17" text-anchor="middle" fill="#20262b" font-weight="bold">Replace</text>
+<path d="M701.80 30.00L701.80 251.00" stroke="#A2B2BD" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="792.57" y="20.00" font-size="17" text-anchor="middle" fill="#C44915" font-weight="bold">Seq. 10</text>
+<path d="M792.57 30.00L792.57 251.00" stroke="#A2B2BD" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="180.00" y="60.00" font-size="18" text-anchor="end" fill="#20262b" font-weight="bold">Normal BBO</text>
+<path d="M201.00 65.00L282.38 65.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M282.38 43.00L282.38 65.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M282.38 43.00L285.51 43.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M285.51 43.00L285.51 65.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M285.51 65.00L701.80 65.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M701.80 43.00L701.80 65.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M701.80 43.00L704.93 43.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M704.93 43.00L704.93 65.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M704.93 65.00L905.25 65.00" stroke="#006BA4" stroke-width="2.6"/>
+<text x="180.00" y="105.00" font-size="18" text-anchor="end" fill="#20262b" font-weight="bold">Gap BBO</text>
+<path d="M201.00 110.00L282.38 110.00" stroke="#00846B" stroke-width="2.6"/>
+<path d="M282.38 88.00L282.38 110.00" stroke="#00846B" stroke-width="2.6"/>
+<path d="M282.38 88.00L285.51 88.00" stroke="#00846B" stroke-width="2.6"/>
+<path d="M285.51 88.00L285.51 110.00" stroke="#00846B" stroke-width="2.6"/>
+<path d="M285.51 110.00L905.25 110.00" stroke="#00846B" stroke-width="2.6"/>
+<text x="180.00" y="150.00" font-size="18" text-anchor="end" fill="#20262b" font-family="Consolas, Liberation Mono, monospace">pkg_lost</text>
+<path d="M201.00 155.00L476.44 155.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M476.44 133.00L476.44 155.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M476.44 133.00L479.57 133.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M479.57 133.00L479.57 155.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M479.57 155.00L792.57 155.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M792.57 133.00L792.57 155.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M792.57 133.00L795.70 133.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M795.70 133.00L795.70 155.00" stroke="#C44915" stroke-width="2.6"/>
+<path d="M795.70 155.00L905.25 155.00" stroke="#C44915" stroke-width="2.6"/>
+<text x="180.00" y="195.00" font-size="18" text-anchor="end" fill="#20262b" font-family="Consolas, Liberation Mono, monospace">book_valid</text>
+<path d="M201.00 178.00L476.44 178.00" stroke="#00846B" stroke-width="2.6"/>
+<path d="M476.44 178.00L476.44 200.00" stroke="#00846B" stroke-width="2.6"/>
+<path d="M476.44 200.00L905.25 200.00" stroke="#00846B" stroke-width="2.6"/>
+<text x="180.00" y="240.00" font-size="18" text-anchor="end" fill="#20262b" font-family="Consolas, Liberation Mono, monospace">bid_valid</text>
+<path d="M201.00 223.00L301.16 223.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M301.16 223.00L301.16 245.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M301.16 245.00L326.20 245.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M326.20 223.00L326.20 245.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M326.20 223.00L905.25 223.00" stroke="#006BA4" stroke-width="2.6"/>
+<path d="M201.00 120.00L905.25 120.00" stroke="#A2B2BD" stroke-width="0.7"/>
+<path d="M476.44 87.00L537.12 87.00" stroke="#20262b" stroke-width="1"/>
+<path d="M476.44 82.00L476.44 92.00" stroke="#20262b" stroke-width="1.3"/>
+<path d="M701.80 87.00L641.12 87.00" stroke="#20262b" stroke-width="1"/>
+<path d="M701.80 82.00L701.80 92.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="589.12" y="93.00" font-size="17" text-anchor="middle" fill="#20262b" font-weight="bold">72 cycles</text>
+<text x="180.00" y="275.00" font-size="18" text-anchor="end" fill="#20262b">Raw bid</text>
+<path d="M335.59 269.00L905.25 269.00" stroke="#006BA4" stroke-width="1.3"/>
+<circle cx="335.59" cy="269.00" r="3.5" fill="#006BA4"/>
+<text x="344.59" y="264.00" font-size="16" text-anchor="start" fill="#20262b">80 @ 10,080 from sample 908</text>
+<path d="M201.00 289.00L905.25 289.00" stroke="#20262b" stroke-width="1.3"/>
+<path d="M201.00 289.00L201.00 295.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="201.00" y="313.00" font-size="17" text-anchor="middle" fill="#20262b">865</text>
+<path d="M282.38 289.00L282.38 295.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="282.38" y="313.00" font-size="17" text-anchor="middle" fill="#20262b">891</text>
+<path d="M476.44 289.00L476.44 295.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="476.44" y="313.00" font-size="17" text-anchor="middle" fill="#20262b" font-weight="bold">953</text>
+<path d="M701.80 289.00L701.80 295.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="701.80" y="313.00" font-size="17" text-anchor="middle" fill="#20262b">1025</text>
+<path d="M792.57 289.00L792.57 295.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="792.57" y="313.00" font-size="17" text-anchor="middle" fill="#20262b" font-weight="bold">1054</text>
+<path d="M905.25 289.00L905.25 295.00" stroke="#20262b" stroke-width="1.3"/>
+<text x="905.25" y="313.00" font-size="17" text-anchor="middle" fill="#20262b">1090</text>
+<text x="551.56" y="341.00" font-size="19" text-anchor="middle" fill="#20262b">ILA sample index</text>
+<style>@media (prefers-color-scheme:dark){[fill="#006BA4"]{fill:#83CFFF}[stroke="#006BA4"]{stroke:#83CFFF}[fill="#00846B"]{fill:#60D9B9}[stroke="#00846B"]{stroke:#60D9B9}[fill="#C44915"]{fill:#FFA879}[stroke="#C44915"]{stroke:#FFA879}}</style>
+</svg>
