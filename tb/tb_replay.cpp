@@ -52,7 +52,9 @@ struct Cursor {
 
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
-    if (argc != 3 || (std::string(argv[1]) != "normal" && std::string(argv[1]) != "gap"))
+    const bool sweep = argc == 4 && std::string(argv[3]) == "--sweep";
+    if ((argc != 3 && !sweep) ||
+        (std::string(argv[1]) != "normal" && std::string(argv[1]) != "gap"))
         return 2;
     const bool gap = std::string(argv[1]) == "gap";
     const Scenario s = workload(gap);
@@ -68,40 +70,59 @@ int main(int argc, char** argv) {
                  "bid_valid,bid_price,bid_share,ask_valid,ask_price,ask_share,"
                  "pkg_lost,framing_error,decode_error,stable,core_rst_n,sent\n";
         auto edge = [&](int level) { d.clk = level; d.eval(); };
+        auto masked = [&] {
+            require(!d.reset_done && !d.valid && !d.last && !d.first_fire && !d.sent &&
+                    !d.bbo && !d.trusted && !d.tx_valid && !d.tx_first && !d.tx_last &&
+                    !d.tx_sent, "output escaped during reset");
+        };
         auto reset = [&] {
             edge(0);
-            require(!d.reset_done && !d.valid && !d.sent && !d.bbo && !d.trusted,
-                    "reset failed");
+            masked();
             edge(1);
         };
         d.locked = 1;
         d.ready = 1;
         d.rst_n = 0;
         reset();
-        // Interrupt a partial frame by losing lock, then repeat after a button reset.
-        for (int run = 0; run < 3; ++run) {
+        // The first pass writes the reference trace. Each later interruption
+        // must be followed by a complete, independently checked replay.
+        enum { complete = -1, stalled_rx = -2, stalled_last = -3 };
+        auto play = [&](int cut, bool record) {
             d.rst_n = d.locked = 1;
             Cursor rx, tx;
             int start = -1, stalls = 0, held_last = 0;
             size_t quotes = 0;
-            for (cycle = 0; cycle < (run ? 4100 : 70); ++cycle) {
+            for (cycle = 0; cycle < 4100; ++cycle) {
                 const bool final_byte = tx.count + 1 == s.bytes;
                 d.ready = final_byte ? held_last >= 5 : cycle % 7 > 1;
                 edge(0);
                 require(bool(d.reset_done) == (cycle >= 3), "reset release");
+                if (cycle < 3) masked();
+                require(bool(d.first_fire) == (cycle == 12), "quiet interval or restart");
                 if (d.first_fire) start = cycle;
+                const int t = start < 0 ? -1 : cycle - start;
+                if ((cut >= 0 && t == cut) ||
+                    (cut == stalled_rx && d.valid && !d.rx_ready) ||
+                    (cut == stalled_last && held_last == 3 && d.tx_valid && d.tx_last)) {
+                    if (cut == 235) require(d.bbo, "missed BBO interruption");
+                    if (cut == 825 && gap) require(!d.trusted && d.errors == 4, "missed gap");
+                    if (cut == 1300) require(d.sent && d.tx_sent, "missed DONE");
+                    return;  // Clock stays low. No transfer on this edge.
+                }
                 if (d.valid && !d.rx_ready) ++stalls;
                 if (final_byte && d.tx_valid && !d.ready) ++held_last;
                 rx.sample(s, d.valid, d.rx_ready, d.last, d.data, d.first_fire, d.sent);
                 tx.sample(s, d.tx_valid, d.ready, d.tx_last, d.tx_data, d.tx_first, d.tx_sent);
 
-                const int t = start < 0 ? -1 : cycle - start;
                 const bool loss = gap && (t == 825 || t == 926);
-                require(d.errors == (loss ? 4 : 0), "wrong loss, framing or decode flags");
+                // A registered diagnostic may persist until the first reset
+                // edge. No quote or transfer may survive even before that edge.
+                if (cycle > 0)
+                    require(d.errors == (loss ? 4 : 0), "wrong loss, framing or decode flags");
                 require(bool(d.trusted) == (d.reset_done && !(gap && t >= 825)),
                         "book validity or sticky fault");
                 require(!d.reset_done || d.stable, "book error");
-                if (run == 1 && t >= 0 && t < 3968) {
+                if (record && t >= 0 && t < 3968) {
                     trace << t << ',' << +d.first_fire << ',' << +d.valid << ',' << +d.rx_ready
                           << ',' << +d.data << ',' << +d.last << ',' << +d.bbo << ',' << +d.trusted
                           << ',' << +d.bid << ',' << d.price << ',' << d.shares << ',' << +d.ask
@@ -118,22 +139,56 @@ int main(int argc, char** argv) {
                 }
                 edge(1);
             }
-            if (run == 0) {
-                require(rx.count && rx.count < s.frames.front().size(), "partial replay");
-                d.locked = 0;
-            } else {
-                require(rx.count == s.bytes && tx.count == s.bytes && d.sent && d.tx_sent,
-                        "incomplete replay");
-                require(held_last == 5 && stalls == (gap ? 79 : 128), "stall count");
-                require(quotes == bbo_at.size(), "missing BBO");
-                std::cout << "[PASS] " << argv[1] << " run=" << run << " frames=" << rx.packet
+            require(cut == complete, "requested reset condition was never reached");
+            require(rx.count == s.bytes && tx.count == s.bytes && d.sent && d.tx_sent,
+                    "incomplete replay");
+            require(held_last == 5 && stalls == (gap ? 79 : 128), "stall count");
+            require(quotes == bbo_at.size(), "missing BBO");
+            if (record)
+                std::cout << "[PASS] " << argv[1] << " frames=" << rx.packet
                           << " bytes=" << rx.count << " BBOs=" << quotes << " stalls=" << stalls
                           << " book_valid=" << int(d.trusted) << '\n';
-                d.rst_n = 0;
-            }
-            reset();
-        }
+        };
+        play(complete, true);
         trace.close();
+        std::vector<int> cuts = {0, 57, 99, 100, 150, 235, stalled_rx, stalled_last, 825, 897, 1300};
+        if (sweep) {
+            // Include every cycle through the last normal BBO, plus the
+            // drained state. Keep the independent held-TLAST check explicit.
+            cuts = {stalled_last};
+            for (int t = 0; t <= 1300; ++t) cuts.push_back(t);
+        }
+        unsigned restarts = 0;
+        for (int cut : cuts) {
+            for (bool lose_lock : {false, true}) {
+                d.rst_n = 0;
+                reset();
+                play(cut, false);
+                // A pulse entirely between edges must still stretch reset.
+                d.locked = !lose_lock;
+                d.rst_n = lose_lock;
+                d.eval();
+                masked();
+                d.locked = d.rst_n = 1;
+                d.eval();
+                masked();
+                play(complete, false);
+                ++restarts;
+            }
+        }
+        // Stagger the two releases, then bounce the button after two edges.
+        d.rst_n = d.locked = 0;
+        reset();
+        d.locked = 1;
+        for (int i = 0; i < 4; ++i) reset();
+        d.rst_n = 1;
+        for (int i = 0; i < 2; ++i) reset();
+        d.rst_n = 0;
+        d.eval();
+        masked();
+        play(complete, false);
+        std::cout << "[PASS] " << argv[1] << " reset: " << restarts
+                  << " interrupted replays + staggered release and bounce\n";
         d.final();
     } catch (const std::exception& e) {
         std::cerr << "[FAIL] " << argv[1] << " cycle=" << cycle << ": " << e.what() << '\n';

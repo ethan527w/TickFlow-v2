@@ -33,7 +33,7 @@ struct Bench {
 
     void status() {
         if (!dut.rst_n) {
-            check(!dut.book_valid, "valid during reset");
+            check(!dut.book_valid && !dut.m_tvalid, "valid during reset");
             return;
         }
         fault |= dut.pkg_lost || dut.framing_error || dut.decode_error || !dut.m_status_stable;
@@ -82,13 +82,13 @@ struct Bench {
         while (n--) tick();
     }
 
-    void reset() {
+    void reset(unsigned edges = 3) {
         pulses = updates = trusted = discarded = 0;
         framing = decoding = 0;
         held = fault = false;
         dut.rst_n = 0;
         dut.m_tready = 1;
-        idle(3);
+        idle(edges);
         dut.rst_n = 1;
         idle(2);
         check(dut.book_valid && !dut.m_tvalid, "reset did not rearm empty book");
@@ -297,6 +297,27 @@ int main(int argc, char** argv) {
                 "bad reset or stale bid after restart");
         check_quote("ask", b.last.ask, {true, 110, 15});
         std::cout << "[PASS] validity: 7 scenarios, " << b.cycles << " cycles\n";
+        for (bool inject_gap : {false, true}) {
+            b.reset();
+            b.dut.m_tready = 0;
+            b.send(1, bid);
+            b.idle();
+            if (inject_gap) {
+                b.send(3, ask);
+                b.idle();
+                b.gap(1);
+            }
+            b.check(b.held && b.dut.m_tvalid, "missing held offer before reset");
+            // A reset cancels even an offer preserved across a feed fault.
+            // Reuse the old reference on the opposite side to expose stale slots.
+            b.reset(1);
+            b.send(1, {'A', 7, 20, 125, SELL});
+            b.idle();
+            b.check(!b.fault && b.trusted == 1 && !b.discarded && b.updates == 1 &&
+                    !b.last.bid.valid, "stale transfer, sequence or slot after reset");
+            check_quote("ask", b.last.ask, {true, 125, 20});
+        }
+        std::cout << "[PASS] reset: stalled BBO with and without sticky feed fault\n";
         malformed_tests(b);
         b.dut.final();
     } catch (const std::exception& e) {

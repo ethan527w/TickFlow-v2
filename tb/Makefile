@@ -31,9 +31,11 @@ TOP_RTL := ../rtl/top/tickflow_top.sv \
 TOP_HEADERS := tickflow_test.hpp order_book_model.hpp
 
 .PHONY: all skid gearbox parser framer itch pipeline orderbook filter top top_params perf random validity \
-        lint_framer lint_itch lint_pipeline lint_orderbook lint_top board replay clean
+        lint_framer lint_itch lint_pipeline lint_orderbook lint_top board replay check reset_sweep clean
 
 all: skid gearbox parser framer itch pipeline orderbook filter
+
+check: lint_top all top top_params random validity board replay perf
 
 # ============================================================
 # M1 / M2 - Common Modules
@@ -177,6 +179,11 @@ replay: $(TOP_RTL) $(BOARD_RTL) board_sim.sv tb_replay.cpp $(TOP_HEADERS)
 		-GREPLAY=1 -CFLAGS "-std=c++17" -o sim_replay $(TOP_RTL) $(BOARD_RTL) board_sim.sv tb_replay.cpp
 	cd ../vectors/ax7103b/normal && ../../../tb/obj_replay/sim_replay normal ../../../tb/obj_replay/normal.csv
 	cd ../vectors/ax7103b/gap && ../../../tb/obj_replay/sim_replay gap ../../../tb/obj_replay/gap.csv
+
+# Extended board regression. Interrupt every offset in the two fixed workloads.
+reset_sweep: replay
+	cd ../vectors/ax7103b/normal && ../../../tb/obj_replay/sim_replay normal ../../../tb/obj_replay/normal_sweep.csv --sweep
+	cd ../vectors/ax7103b/gap && ../../../tb/obj_replay/sim_replay gap ../../../tb/obj_replay/gap_sweep.csv --sweep
 
 # Observe order-book handshakes and FSM residency without changing the RTL.
 perf: $(TOP_RTL) tb_tickflow_perf.cpp $(TOP_HEADERS)
