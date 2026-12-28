@@ -41,6 +41,7 @@ module packet_replay #(
   logic fire;
   logic rom_en;
   logic last_packet;
+  logic last_byte;
 
   typedef enum logic [1:0] {
     IDLE,
@@ -53,11 +54,15 @@ module packet_replay #(
 
   assign fire = m_tvalid && m_tready;
   assign last_packet = (packet_idx == $bits(packet_idx)'(NUM_PACKETS - 1));
-  assign rom_en = (curr_state == LOAD) || (fire && !m_tlast);
-  assign m_tvalid = (curr_state == SEND);
-  assign m_tlast = m_tvalid && (byte_idx == packet_len - 1);
+  assign last_byte = (byte_idx == packet_len - 1);
+  // Keep the asynchronous reset request out of the BRAM enable cone.
+  // A read coincident with reset is discarded. LOAD refetches byte zero.
+  assign rom_en = (curr_state == LOAD) ||
+                  (curr_state == SEND && m_tready && !last_byte);
+  assign m_tvalid = rst_n && (curr_state == SEND);
+  assign m_tlast = m_tvalid && last_byte;
   assign first_fire = fire && (packet_idx == 0) && (byte_idx == 0);
-  assign sent = (curr_state == DONE);
+  assign sent = rst_n && (curr_state == DONE);
 
   // ROM outputs are only consumed in SEND. Keep asynchronous reset off the
   // synchronous read ports. The first LOAD also overwrites any stale data.
@@ -66,15 +71,21 @@ module packet_replay #(
     if (curr_state == LOAD) packet_len <= length_rom[packet_idx];
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : counter_and_pointer
+  // Vivado may absorb this register into the RAM address port. Initialize
+  // from registered IDLE, never from the asynchronous reset request.
+  // IDLE always precedes the first LOAD, even with a one-bit wait counter.
+  always_ff @(posedge clk) begin
+    if (curr_state == IDLE) rom_addr <= '0;
+    else if (rom_en) rom_addr <= rom_addr + 1'b1;
+  end
+
+  always_ff @(posedge clk) begin : counter_and_pointer
     if (!rst_n) begin
       quiet_count <= '0;
-      rom_addr <= '0;
       packet_idx <= '0;
       byte_idx <= '0;
     end else begin
       if (curr_state == IDLE && !(&quiet_count)) quiet_count <= quiet_count + 1'b1;
-      if (rom_en) rom_addr <= rom_addr + 1'b1;
 
       if (fire) begin
         if (m_tlast) begin
@@ -88,7 +99,7 @@ module packet_replay #(
     end
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : curr_state_register
+  always_ff @(posedge clk) begin : curr_state_register
     if (!rst_n) begin
       curr_state <= IDLE;
     end else begin
@@ -96,11 +107,11 @@ module packet_replay #(
     end
   end
 
-  always_comb begin : next_state_register
+  always_comb begin : next_state_logic
     next_state = curr_state;
     case (curr_state)
       IDLE: begin
-        if (rst_n && (&quiet_count) && !sent) begin
+        if (&quiet_count) begin
           next_state = LOAD;
         end
       end

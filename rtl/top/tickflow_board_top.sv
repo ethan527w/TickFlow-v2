@@ -9,7 +9,7 @@ module tickflow_board_top #(
     input logic sys_clk_n,
     input logic rst_n
 );
-  logic clk_50m, clk_locked, core_rst_n;
+  logic clk_50m, clk_locked, button_ok, clock_ok, core_rst_n;
   logic [7:0] rx_data;
   logic rx_valid, rx_ready, rx_last, first_fire, sent;
   logic bbo_valid, book_valid, stable;
@@ -26,12 +26,16 @@ module tickflow_board_top #(
       .locked   (clk_locked)
   );
 
-  // A button press resets the test without stopping the ILA clock.
-  reset_synchronizer u_reset (
-      .clk        (clk_50m),
-      .async_rst_n(rst_n && clk_locked),
-      .rst_n      (core_rst_n)
+  // Neither raw input passes through a LUT on its way to an async clear.
+  // Hold each request until three local edges have qualified its release.
+  reset_synchronizer u_button (
+      .clk(clk_50m), .async_rst_n(rst_n), .rst_n(button_ok)
   );
+  reset_synchronizer u_lock (
+      .clk(clk_50m), .async_rst_n(clk_locked), .rst_n(clock_ok)
+  );
+  // This AND only qualifies interfaces and synchronous reset inputs.
+  assign core_rst_n = button_ok && clock_ok;
 
   if (USE_REPLAY) begin : g_replay
     packet_replay #(.QUIET_BITS(QUIET_BITS)) u_packet (
