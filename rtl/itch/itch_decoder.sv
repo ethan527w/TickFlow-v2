@@ -92,7 +92,7 @@ module itch_decoder (
       beat_ok = 1'b0;
 
   end
-  always_ff @(posedge clk or negedge rst_n) begin : state_register
+  always_ff @(posedge clk) begin : state_register
     if (!rst_n) begin
       buffer   <= '{default: 0};
       beat_cnt <= '0;

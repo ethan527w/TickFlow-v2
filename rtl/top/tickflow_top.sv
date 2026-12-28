@@ -79,7 +79,7 @@ module tickflow_top #(
   assign framing_error = datagram_error || mold_error;
   assign feed_error = pkg_lost || framing_error || decode_error;
 
-  always_ff @(posedge clk or negedge rst_n) begin
+  always_ff @(posedge clk) begin
     if (!rst_n) begin
       feed_fault     <= 1'b0;
       held_snapshot  <= 1'b0;
@@ -97,7 +97,8 @@ module tickflow_top #(
 
   // Preserve a previously offered transfer under backpressure. The consumer
   // must also check book_valid. Discard any result still in flight at fault.
-  assign m_tvalid       = snapshot_valid && (book_valid || held_snapshot);
+  // A feed fault preserves a stalled offer. Reset cancels even that offer.
+  assign m_tvalid       = rst_n && snapshot_valid && (book_valid || held_snapshot);
   assign snapshot_ready = m_tready || (!book_valid && !held_snapshot);
 
   axis_gearbox_8_to_64 u_gearbox (

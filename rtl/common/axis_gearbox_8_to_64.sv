@@ -26,7 +26,7 @@ module axis_gearbox_8_to_64 (
   assign s_fire   = s_tvalid && s_tready;
   assign m_fire   = m_tvalid && m_tready;
 
-  always_ff @(posedge clk or negedge rst_n) begin
+  always_ff @(posedge clk) begin
     if (!rst_n) begin
       byte_cnt <= '0;
       m_tdata  <= '0;

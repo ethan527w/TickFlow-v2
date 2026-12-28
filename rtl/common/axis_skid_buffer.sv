@@ -34,7 +34,7 @@ module axis_skid_buffer #(
   assign main_ready = !m_tvalid || m_tready;
   assign s_fire = s_tready && s_tvalid;
 
-  always_ff @(posedge clk or negedge rst_n) begin
+  always_ff @(posedge clk) begin
     if (!rst_n) begin
       s_tready <= 1'b1;
       m_tdata <= '0;

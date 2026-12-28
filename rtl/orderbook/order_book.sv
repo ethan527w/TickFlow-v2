@@ -122,7 +122,7 @@ module order_book (
   assign s_tready = (curr_state == IDLE);
 
 
-  always_ff @(posedge clk or negedge rst_n) begin : state_register
+  always_ff @(posedge clk) begin : state_register
     if (!rst_n) begin
       curr_state <= IDLE;
     end else begin
@@ -231,7 +231,7 @@ module order_book (
     endcase
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : msg_capture
+  always_ff @(posedge clk) begin : msg_capture
     if (!rst_n) begin
       curr_msg <= '0;
     end else if (s_fire) begin
@@ -247,7 +247,7 @@ module order_book (
     end
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : hash_probing
+  always_ff @(posedge clk) begin : hash_probing
     //curr_probe_idx, probe_count, free_found, free_idx, match_found, match_idx
     if (!rst_n) begin
       curr_probe_idx <= '0;
@@ -305,7 +305,7 @@ module order_book (
     end
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : table_manipulation
+  always_ff @(posedge clk) begin : table_manipulation
     if (!rst_n) begin
       for (int i = 0; i < 128; i++) begin
         slot_states[i] <= EMPTY;
@@ -357,7 +357,7 @@ module order_book (
     end
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : bbo_scan
+  always_ff @(posedge clk) begin : bbo_scan
     //best_bid, best_ask, bbo_scan_idx
     if (!rst_n) begin
       best_bid <= '0;
@@ -396,7 +396,7 @@ module order_book (
     end
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : status_register
+  always_ff @(posedge clk) begin : status_register
     if (!rst_n) begin
       m_status_stable <= 1'b1;
     end else if ((curr_state == UPDATE || curr_state == REPLACE_COMMIT) && next_state == IDLE) begin

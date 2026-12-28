@@ -93,7 +93,7 @@ module moldudp64_framer (
   //Account for bytes consumed in the current cycle
   //will introduce a bubble between pkgs, but doesn't really know how to improve
 
-  always_ff @(posedge clk or negedge rst_n) begin : state_register
+  always_ff @(posedge clk) begin : state_register
     if (!rst_n) begin
       curr_state <= HEADER1;
       m_abort <= 1'b0;
@@ -224,7 +224,7 @@ module moldudp64_framer (
     endcase
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : protocol_registers
+  always_ff @(posedge clk) begin : protocol_registers
     if (!rst_n) begin
       rem_msgs        <= '0;
       rem_bytes       <= '0;
@@ -293,7 +293,7 @@ module moldudp64_framer (
     end
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : pool_registers
+  always_ff @(posedge clk) begin : pool_registers
     if (!rst_n) begin
       count <= '0;
       pool  <= '{default: '0};

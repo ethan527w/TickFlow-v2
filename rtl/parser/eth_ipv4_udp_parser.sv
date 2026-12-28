@@ -50,7 +50,7 @@ module eth_ipv4_udp_parser #(
   assign bad_header = s_tlast || more_fragments || udp_length <= 16'd8 ||
                       {1'b0, ip_length} != {1'b0, udp_length} + 17'd20;
 
-  always_ff @(posedge clk or negedge rst_n) begin
+  always_ff @(posedge clk) begin
     if (!rst_n) begin
       ip_length      <= '0;
       remaining      <= '0;
@@ -81,7 +81,7 @@ module eth_ipv4_udp_parser #(
     end
   end
 
-  always_ff @(posedge clk or negedge rst_n) begin : change_curr_state
+  always_ff @(posedge clk) begin : change_curr_state
     if (!rst_n) begin
       curr_state <= HEADER;
     end else begin
@@ -180,7 +180,7 @@ module eth_ipv4_udp_parser #(
   end
 
 
-  always_ff @(posedge clk or negedge rst_n) begin : beat_cnt_and_skid_data
+  always_ff @(posedge clk) begin : beat_cnt_and_skid_data
     if (!rst_n) begin
       beat_cnt  <= '0;
       skid_data <= '0;
