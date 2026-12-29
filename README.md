@@ -55,20 +55,21 @@ The eight baseline targets and top-level simulations passed a fresh Verilator 5.
 | `top` | BBO snapshots with UDP port 12345 and stock locate 1 | 10 |
 | `top_params` | BBO snapshots with UDP port 45113 and stock locate 32769 | 10 |
 | `random` | Target events per seed across all seven ITCH types, plus final deletes | 10,000 |
-| `validity` | Seven sequence, BBO and book health cases plus 18 [malformed input and control scenarios](docs/requirement.md#malformed-input) | 25 |
+| `validity` | Seven book health cases, two resets with a stalled BBO and 18 [malformed input and control scenarios](docs/requirement.md#malformed-input) | 27 |
 | `board` | Complete replays checked through the ILA ports after an interrupted frame, with a separate stalled source | 2 |
 | `replay` | Nine-frame profiles checked against the C++ model, including loss of lock, final-byte stalls and sticky invalidation | 2 |
+| `reset_sweep` | Interrupted replays across both profiles, both reset sources and 1,301 clock offsets, plus a held final byte | 5,208 |
 
 The gearbox and parser each exercise their vectors in a single testbench run. Randomized inputs inside named cases count toward their parent case. For example, one decoder case processes 200 randomized ITCH messages and one integration case sends 100 randomized MoldUDP64 packets.
 
 ### Run the regression
 
-Requires Verilator, GNU Make and a C++17 compiler. Verilator reports one unused-field warning because the book stores the stock locate after the upstream filter has already selected the stock.
+Requires Verilator, GNU Make, a C++17 compiler and Python 3.9+. The core lint reports an unused field because the book stores the stock locate after the upstream filter has selected the stock.
 
 ```bash
-make -C tb lint_top all top top_params random validity
-make -C tb board
-make -C tb replay  # also requires Python 3.9+
+make -C tb check              # unit, integration, random, fault, board and performance tests
+make -C tb reset_sweep        # extended reset test
+python3 scripts/check_board_release.py  # compare the three archived board captures
 make -C tb random SEED=42
 ```
 
@@ -103,9 +104,15 @@ transferred nine BBOs in the normal run. When the stream skipped sequence 8,
 the book lost validity at sample 953 and no further quote transferred.
 Both traces matched simulation from trigger to the end of the capture.
 
-![Hardware comparison of BBO transfers and book validity when sequence 8 is missing](docs/images/replay-gap.svg)
+The [reset and replay validation](docs/closeout.md) passed on 28 December
+2026. After a sequence fault, the board restarted without reprogramming.
+Both gap runs matched across **all 4,096 samples**. Each produced five
+quotes and stopped at the same fault. Both builds met 50 MHz timing with
+**+3.520 ns setup** and **+0.057 ns hold** slack and zero `REQP-1840` findings.
 
-[Replay setup and capture procedure](docs/replay.md)
+![Measured BBO transfers and validity before and after restarting the gap replay](docs/images/reset-replay.svg)
+
+[Replay procedure](docs/replay.md) · [Reset review](docs/reset-audit.md) · [Final board report (PDF)](docs/reset-validation.pdf)
 
 ### Integration waveform
 
@@ -115,7 +122,6 @@ The trace shows back-to-back ITCH messages. The highlighted intervals show downs
 
 ## Roadmap
 
-- Review asynchronous reset paths into the replay RAM and validate reset during traffic.
 - Integrate the Ethernet receive path and measure packet delivery from a host.
 - Evaluate feed recovery after a detected fault.
 - Add A/B feed arbitration and compare CAM-based and BRAM hash-table order lookup.

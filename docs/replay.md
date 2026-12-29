@@ -1,8 +1,9 @@
 # AX7103B nine-frame replay
 
-**Status.** Both profiles passed board-wrapper simulation and matched the
-22 December 2026 captures. See the [hardware report](replay-validation.md)
-for measured results, routed timing and open reset warnings.
+Both profiles passed simulation and hardware validation. The
+[original measurements](replay-validation.md) cover the 22 December builds.
+The [28 December board report](closeout.md) covers the revised reset
+architecture, including a second gap acquisition without reprogramming.
 
 ## Run the normal project first
 
@@ -33,12 +34,10 @@ defines the 5 ns input clock and generates the 20 ns core clock. Check
 `report_clocks`. Do not add another primary clock on the core or constrain
 the button as synchronous data.
 
-The original build flagged a missing input delay and `LUTAR-1#5` on the LUT
-combining the reset button with clock lock before the reset synchronizer.
-This replay update keeps that circuit unchanged. Review the asynchronous
-reset path and any new warnings after implementation. A glitch could restart
-replay. The three-stage release synchronizer and startup wait do not filter
-all asynchronous assertions.
+The board qualifies the reset button and clock lock independently. Either
+request blocks transfers immediately. State clears on a rising edge and
+both release chains must complete before the source can run. A second
+press restarts the wait. The button has no synchronous input delay.
 
 ## Expected capture
 
@@ -76,13 +75,14 @@ tied high. Count quotes only with both `book_valid` and `bbo_valid` high.
 
 From the repository root, run the following commands in WSL. The C++
 scoreboard builds an independent wire image and checks BBOs against the
-reference book. Both profiles run twice after a partial-frame lock loss.
-A second replay instance exercises an extra five-cycle stall on the final
-byte. Simulation replaces the two vendor IPs and shortens the startup wait.
+reference book. Both profiles restart after button and lock interruptions.
+A second replay instance stalls for five cycles on the final byte.
+Simulation replaces the two vendor IPs and shortens the startup wait.
 
 ```bash
 python3 scripts/build_replay.py --check
 make -C tb board replay
+make -C tb reset_sweep  # every offset from first_fire through +1300
 python3 scripts/check_replay.py normal /path/to/normal.ila
 python3 scripts/check_replay.py gap /path/to/gap.ila
 ```
@@ -116,3 +116,38 @@ vivado -mode batch -source scripts/create_replay.tcl -tclargs E:/tickflow_replay
 The prepared Windows projects reference their sibling `src/` snapshot.
 Keep that directory with both projects. WSL edits do not automatically
 update the Windows copy.
+
+### Rebuild and check the reset candidate
+
+Use the Vivado 2023.1 command prompt with a Windows source copy at
+`E:/tickflow_reset_rc/src`. After creating both fresh projects as above,
+run each profile once. The verification script stops after routing.
+
+```bat
+cd /d E:\tickflow_reset_rc\normal
+vivado -mode batch -source ../src/scripts/verify_reset.tcl -tclargs normal
+cd ..\gap
+vivado -mode batch -source ../src/scripts/verify_reset.tcl -tclargs gap
+cd ..
+python src/scripts/check_reset.py .
+```
+
+Review `reset_timing.rpt` in each project. Inspect any input without a
+delay, and confirm that the original `REQP-1840` warnings have disappeared
+from the routed DRC. The checker expects the two three-stage chains at
+top synthesis and checks both profiles for timing, routing, RAM inference
+and unexpected DRC or methodology findings. It rejects the old builds.
+Use `--archive <new-directory>` to record excerpts and full report hashes.
+
+After both checks pass, run from the parent directory. The export script
+checks the routed RAM and synchronizer cells and writes matching
+`images/normal.bit`, `images/normal.ltx`, `images/gap.bit` and
+`images/gap.ltx`. It leaves board programming to Hardware Manager.
+
+```bat
+vivado -mode batch -source src/scripts/export_replay.tcl -tclargs normal
+vivado -mode batch -source src/scripts/export_replay.tcl -tclargs gap
+```
+
+Use the [board report](closeout.md#board-measurements) for capture names,
+trigger settings and observed results. Preserve previous images and traces separately.

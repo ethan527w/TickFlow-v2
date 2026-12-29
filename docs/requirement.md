@@ -9,7 +9,7 @@ reports are future work outside the receive path.
 ## Top-level wiring
 
 [`tickflow_top`](../rtl/top/tickflow_top.sv) has six direct instances.
-Use one clock and one active-low reset for all sequential modules. The
+Use one clock and one active-low synchronous reset for the core. The
 stock filter is combinational. Pass the 16-bit `TARGET_PORT` (default 12345)
 to the parser and the 16-bit `TARGET_STOCK_LOCATE` (default 1) to the filter.
 The locate is a numeric identifier for the current trading day.
@@ -153,10 +153,21 @@ for the selected stock, regardless of the next packet's contents.
 assign use_bbo = m_tvalid && m_tready && book_valid;
 ```
 
-Reset clears the table and forces `book_valid` low. On release the empty
+### Reset contract
+
+Drive `rst_n` low across at least one rising edge at the standalone core.
+Keep the source idle during reset even if `s_tready` is high. Restart on
+the first byte of a new frame. A reset cancels a stalled quote, including
+one preserved through a feed fault. Both `m_tvalid` and `book_valid`
+are masked while reset is low. Registered diagnostics can retain their
+previous value until the first reset edge.
+
+The [board wrapper](reset-audit.md) stretches a button press or loss of
+lock through three clock edges following the last release. The core
+invalidates all 128 slots by clearing their tags. On release the empty
 book is ready for a clean stream starting at sequence 1. After a loss,
 replay from that starting point and wait for catch-up before using live
-quotes. The hardware has no replay, catch-up indicator or silence timeout.
+quotes. The core has no automatic feed recovery, catch-up indicator or silence timeout.
 It cannot detect a missing final packet without later sequence evidence.
 
 ### Malformed input
@@ -189,7 +200,8 @@ include the filter. The top-level simulations are separate targets.
 | `make -C tb top` | Four frames produce ten BBO transfers against the independent [reference model](../tb/order_book_model.hpp). |
 | `make -C tb top_params` | Repeat with UDP port 45113 and locate 32769. Only bit 15 changes in each parameter, exposing truncated or unconnected overrides. |
 | `make -C tb random` | Check 10,000 target events plus drain deletes against the model with mixed stocks, 1–12 messages per frame, collision pressure, input gaps and BBO stalls. Override with `SEED=42`. |
-| `make -C tb validity` | Check sequence gaps, late Replace, duplicates, stalled and in-flight quotes, local rejection, reset, malformed input and harmless traffic. Monitor book handshakes, error classes and BBO transfers. |
+| `make -C tb validity` | Check sequence gaps, late Replace, duplicates, stalled and in-flight quotes, local rejection, single-edge reset of a stalled quote, malformed input and harmless traffic. Monitor book handshakes, error classes and BBO transfers. |
+| `make -C tb reset_sweep` | Inject reset and loss of lock throughout both replay profiles. Check release, restart, byte sequence, stalls, quotes and sticky faults. |
 
 The [top-level test](../tb/tb_tickflow_top.cpp) checks each intermediate
 snapshot. Quantities below use the format `shares @ price`.

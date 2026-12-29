@@ -1,5 +1,9 @@
 # TickFlow results
 
+[December 28 board validation](closeout.md) · Three captures matched simulation. Both gap acquisitions produced identical samples with no intervening programming step.
+
+[Reset review](reset-audit.md) · 40,406 BBO comparisons and 5,208 interrupted replays in simulation.
+
 [Nine-frame replay and sequence gap](replay-validation.md) · Nine BBOs with consecutive sequence numbers, five before invalidation with sequence 8 missing.
 
 [Hardware validation on AX7103B](hardware-validation.md) · One Add, 235 cycles from first byte to BBO transfer at 50 MHz.
@@ -8,16 +12,19 @@
 
 ## End-to-end verification
 
-- **20,199/20,199 BBOs** matched the independent C++ model in Verilator 5.050.
-- Two seeds covered **20,000 target events** across A/F/E/C/X/D/U, including **4,554 replacements**, plus 199 deletes to empty the book. The filter consumed 4,978 other-stock messages.
+- **40,406/40,406 BBOs** matched the independent C++ model in Verilator 5.050.
+- Four seeds covered **40,000 target events** across A/F/E/C/X/D/U, including **9,019 replacements**, plus 406 deletes to empty the book. The filter consumed 9,970 other-stock messages.
 - Frames carried 1–12 messages. The source inserted random byte gaps and the consumer applied random and periodic stalls. Order references shared 16 starting slots.
 
 | Seed | Ethernet frames | BBOs checked | Stalled BBO cycles |
 | --- | ---: | ---: | ---: |
 | `0x5449434B` | 2,043 | 10,123 | 51,242 |
 | `42` | 2,028 | 10,076 | 54,747 |
+| `0xdecaf1` | 2,042 | 10,080 | 54,140 |
+| `20261228` | 2,061 | 10,127 | 52,257 |
 
 - **7/7 validity scenarios passed** in 9,107 cycles. Cases covered a gap before another stock and a late Replace, duplicate sequence, missing first packet, in-flight BBO, stalled BBO, unknown Delete and reset.
+- Two additional single-edge reset tests cancelled stalled BBOs with and without a sticky fault. Reusing the bid reference for a sell produced only the new ask.
 - On a detected mismatch, `book_valid` fell immediately. The book accepted no further events until reset. A stalled snapshot remained stable and transferred once for discard.
 - The [validity test](../tb/tb_tickflow_validity.cpp) caught **5/5 injected RTL faults** in temporary copies. These delayed invalidation by one cycle, cleared the fault too early, admitted updates after failure, withdrew a stalled offer or exposed an in-flight result.
 
@@ -29,7 +36,7 @@
 
 ```bash
 make -C tb random validity
-make -C tb random SEED=42
+for seed in 42 0xdecaf1 20261228; do tb/obj_top/sim_top random "$seed"; done
 ```
 
 ## Add benchmark
