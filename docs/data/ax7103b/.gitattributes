@@ -3,3 +3,4 @@
 *.csv -text
 *.vcd -text
 implementation.txt -text
+session.txt -text

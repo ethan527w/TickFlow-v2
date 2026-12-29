@@ -1,0 +1,41 @@
+Vivado 2023.1 | 2026-12-28 | Hardware Manager | excerpt from vivado.log
+Source line numbers retained. Omitted automatic backup paths contain host details.
+The final write at line 174 replaced the temporary export at line 166.
+
+136  set_property PROBES.FILE {E:/tickflow_reset_rc/images/normal.ltx} [get_hw_devices xc7a100t_0]
+137  set_property FULL_PROBES.FILE {E:/tickflow_reset_rc/images/normal.ltx} [get_hw_devices xc7a100t_0]
+138  set_property PROGRAM.FILE {E:/tickflow_reset_rc/images/normal.bit} [get_hw_devices xc7a100t_0]
+139  program_hw_devices [get_hw_devices xc7a100t_0]
+140  INFO: [Labtools 27-3164] End of startup status: HIGH
+141  refresh_hw_device [lindex [get_hw_devices xc7a100t_0] 0]
+142  INFO: [Labtools 27-2302] Device xc7a100t (JTAG device index = 0) is programmed with a design that has 1 ILA core(s).
+143  run_hw_ila [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]
+144  INFO: [Labtools 27-1964] The ILA core 'hw_ila_1' trigger was armed at 2026-Dec-28 08:59:20
+145  wait_on_hw_ila [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]
+146  display_hw_ila_data [upload_hw_ila_data [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]]
+147  INFO: [Labtools 27-1966] The ILA core 'hw_ila_1' triggered at 2026-Dec-28 08:59:23
+149  write_hw_ila_data {E:\tickflow_reset_rc\images\normal.ila} hw_ila_data_1
+150  E:/tickflow_reset_rc/images/normal.ila
+151  set_property PROBES.FILE {E:/tickflow_reset_rc/images/gap.ltx} [get_hw_devices xc7a100t_0]
+152  set_property FULL_PROBES.FILE {E:/tickflow_reset_rc/images/gap.ltx} [get_hw_devices xc7a100t_0]
+153  set_property PROGRAM.FILE {E:/tickflow_reset_rc/images/gap.bit} [get_hw_devices xc7a100t_0]
+154  program_hw_devices [get_hw_devices xc7a100t_0]
+155  INFO: [Labtools 27-3164] End of startup status: HIGH
+156  refresh_hw_device [lindex [get_hw_devices xc7a100t_0] 0]
+157  INFO: [Labtools 27-2302] Device xc7a100t (JTAG device index = 0) is programmed with a design that has 1 ILA core(s).
+158  run_hw_ila [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]
+159  INFO: [Labtools 27-1964] The ILA core 'hw_ila_1' trigger was armed at 2026-Dec-28 09:00:08
+160  wait_on_hw_ila [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]
+161  display_hw_ila_data [upload_hw_ila_data [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]]
+162  INFO: [Labtools 27-1966] The ILA core 'hw_ila_1' triggered at 2026-Dec-28 09:00:11
+164  write_hw_ila_data {E:\tickflow_reset_rc\images\gap.ila} hw_ila_data_1
+165  E:/tickflow_reset_rc/images/gap.ila
+166  write_hw_ila_data {E:\tickflow_reset_rc\images\gap-restart.ila} hw_ila_data_1
+167  E:/tickflow_reset_rc/images/gap-restart.ila
+168  run_hw_ila [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]
+169  INFO: [Labtools 27-1964] The ILA core 'hw_ila_1' trigger was armed at 2026-Dec-28 09:01:09
+170  wait_on_hw_ila [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]
+171  display_hw_ila_data [upload_hw_ila_data [get_hw_ilas -of_objects [get_hw_devices xc7a100t_0] -filter {CELL_NAME=~"u_ila"}]]
+172  INFO: [Labtools 27-1966] The ILA core 'hw_ila_1' triggered at 2026-Dec-28 09:01:14
+174  write_hw_ila_data -force {E:\tickflow_reset_rc\images\gap-restart.ila} hw_ila_data_1
+175  E:/tickflow_reset_rc/images/gap-restart.ila

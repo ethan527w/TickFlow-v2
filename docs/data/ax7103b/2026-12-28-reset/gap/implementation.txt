@@ -1,0 +1,72 @@
+AX7103B / gap / Vivado excerpts and full report digests
+
+tickflow_gap.runs/synth_1/runme.log
+SHA256 3474b36f8bdefc8b342928c448218009cb7752c1245481a6f502ed2b8315569b
+|packet_replay | rom_addr_reg_rep | 1024x8        | Block RAM      |
+|12    |RAMB18E1 |     1|
+|13    |FDCE     |     6|
+|14    |FDRE     | 18138|
+|15    |FDSE     |     4|
+59 Infos, 21 Warnings, 0 Critical Warnings and 0 Errors encountered.
+
+tickflow_gap.runs/impl_1/tickflow_board_top_timing_summary_routed.rpt
+SHA256 29b178ae3007e1eb7fdf3d36a69e62c30bed46c7e721824f5428441a6dc78fd3
+| Tool Version : Vivado v.2023.1 (win64) Build 3865809 Sun May  7 15:05:29 MDT 2023
+| Date         : Mon Dec 28 08:44:15 2026
+| Design       : tickflow_board_top
+| Device       : 7a100t-fgg484
+| Design State : Routed
+clk_out1_clk_wiz_0                                                                        {0.000 10.000}       20.000          50.000
+There is 1 input port with no input delay specified. (HIGH)
+WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+3.520        0.000                      0                43919        0.057        0.000                      0                43903        1.100        0.000                       0                 21966
+Slack (MET) :             3.520ns  (required time - arrival time)
+Source:                 u_core/u_order_book/match_idx_reg[3]_rep/C
+Destination:            u_core/u_order_book/order_table_reg[126][order_ref][9]/CE
+Path Group:             clk_out1_clk_wiz_0
+Data Path Delay:        16.166ns  (logic 2.767ns (17.116%)  route 13.399ns (82.884%))
+
+tickflow_gap.runs/impl_1/tickflow_board_top_route_status.rpt
+SHA256 1092adb9b554ee86e96743ced04dc52895e63de296a633b395dbaaeb8c6a9266
+# of routable nets..................... :       27985 :
+# of fully routed nets............. :       27985 :
+# of nets with routing errors.......... :           0 :
+
+tickflow_gap.runs/impl_1/tickflow_board_top_utilization_placed.rpt
+SHA256 cee0952d6535c3b7350504e0759122bea52b0ac6cb7926e67a5541225ba5d72f
+| Slice LUTs                 | 12021 |     0 |          0 |     63400 | 18.96 |
+| Slice Registers            | 21344 |     0 |          0 |    126800 | 16.83 |
+| Block RAM Tile    |   19 |     0 |          0 |       135 | 14.07 |
+| DSPs      |    0 |     0 |          0 |       240 |  0.00 |
+
+tickflow_gap.runs/impl_1/tickflow_board_top_drc_routed.rpt
+SHA256 f364856dc70c57b7c845c030d91fd5b1908efe3eedaa6b26127b557c71af0747
+Violations found: 4
+PDCN-1569#1 Warning  Used physical LUT pin 'A2' of cell dbg_hub/...
+PDCN-1569#2 Warning  Used physical LUT pin 'A3' of cell dbg_hub/...
+PDCN-1569#3 Warning  Used physical LUT pin 'A5' of cell dbg_hub/...
+RTSTAT-10#1 Warning  25 net(s) have no routable loads. The problem bus(es) and/or net(s) are dbg_hub/...
+
+tickflow_gap.runs/impl_1/tickflow_board_top_methodology_drc_routed.rpt
+SHA256 5bb9fc69745a2cb43a1c6275f088053b02d847282d77b5681cfd54d019203a67
+Violations found: 14
+LUTAR-1#1 Warning  LUT cell dbg_hub/...
+LUTAR-1#2 Warning  LUT cell dbg_hub/...
+LUTAR-1#3 Warning  LUT cell dbg_hub/...
+LUTAR-1#4 Warning  LUT cell dbg_hub/...
+PDRC-190#1 Warning  The FDRE cell dbg_hub/...
+PDRC-190#2 Warning  The FDRE cell dbg_hub/...
+PDRC-190#3 Warning  The FDRE cell dbg_hub/...
+PDRC-190#4 Warning  The FDRE cell dbg_hub/...
+PDRC-190#5 Warning  The FDRE cell dbg_hub/...
+PDRC-190#6 Warning  The FDRE cell dbg_hub/...
+PDRC-190#7 Warning  The FDRE cell dbg_hub/...
+PDRC-190#8 Warning  The FDRE cell dbg_hub/...
+PDRC-190#9 Warning  The FDRE cell dbg_hub/...
+PDRC-190#10 Warning  The FDRE cell dbg_hub/...
+
+reset_timing.rpt
+SHA256 f24f23b9a333d4fac4a8284c7adbf0510f9f872647ddecc1af7bde3828db74bc
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (1)
+rst_n
